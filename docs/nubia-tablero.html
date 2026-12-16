@@ -97,7 +97,7 @@ button{font-family:'Silkscreen',monospace;cursor:pointer}
 .campo>span{font-family:'Silkscreen',monospace;font-size:9px;color:var(--txt-2)}
 .campo input,.campo select{width:150px}
 .estado{font-family:'Alegreya Sans',sans-serif;font-size:13px;padding:7px 11px;border:2px dashed var(--tinta-suave);color:var(--txt-2)}
-.estado.viva{border-style:solid;border-color:var(--selva);color:var(--selva);background:#eaf6ee}
+.estado.viva{border-style:solid;border-color:var(--selva);color:var(--selva);background:var(--arena)}
 .estado.mala{border-color:var(--fucsia);color:var(--fucsia)}
 #rol{font-family:'Silkscreen',monospace;font-size:10px;border-style:solid}
 #version{font-family:'Silkscreen',monospace;font-size:9px;border-style:solid;
@@ -161,7 +161,7 @@ body.escaneando #tablero::after{content:'ESCÁNER DE POKÉDEX ACTIVO · TOCA UN 
 .turnos{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
 .ronda{font-family:'Silkscreen',monospace;font-size:10px;background:var(--tinta);
   color:var(--oro);padding:7px 9px}
-.item.activo{background:#fff3d0;box-shadow:inset 5px 0 0 var(--oro)}
+.item.activo{background:var(--arena);box-shadow:inset 5px 0 0 var(--oro)}
 .item.activo .nom::before{content:'\25B6 ';color:var(--oro)}
 .subtabs{display:flex;gap:4px;margin-bottom:8px}
 .subtabs button{flex:1;font-size:9px;padding:7px 4px;border:2px solid var(--tinta);
@@ -178,15 +178,15 @@ body.escaneando #tablero::after{content:'ESCÁNER DE POKÉDEX ACTIVO · TOCA UN 
 .cbox{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
 .cbox label{display:flex;align-items:center;gap:6px;font-family:'Alegreya Sans',sans-serif;
   font-size:12px;color:var(--titulo);background:var(--arena-hueso);border:2px solid var(--tinta);padding:5px 7px;cursor:pointer;margin:0}
-.cbox label:hover{background:#EEF5FC}
+.cbox label:hover{background:var(--arena)}
 .cbox input{width:auto;margin:0}
 .cbox b{width:10px;height:10px;border:1px solid var(--tinta);display:block;flex:0 0 auto}
 .dlgtiros{display:flex;gap:6px;flex-wrap:wrap;background:var(--arena-hueso);border:2px solid var(--tinta);padding:8px;margin-bottom:10px}
 .dlgtiros button{font-size:9px;padding:8px 9px;border:2px solid var(--tinta);background:var(--arena-hueso);color:var(--titulo)}
-.dlgtiros button:hover{background:#EEF5FC}
+.dlgtiros button:hover{background:var(--arena)}
 
 /* ------------- notas del registro ------------- */
-.nota-log{background:#F1F6FB;padding:8px 11px;font-family:'Alegreya Sans',sans-serif;
+.nota-log{background:var(--arena);padding:8px 11px;font-family:'Alegreya Sans',sans-serif;
   font-size:13px;color:var(--titulo);border-left:4px solid var(--mar);animation:surgir .22s ease both}
 .nota-log b{font-family:'Silkscreen',monospace;font-size:10px}
 
@@ -255,18 +255,18 @@ body.enfoque main{padding-top:10px}
   background:var(--tinta);color:var(--sobre-oscuro)}
 .dextxt{font-size:16px;line-height:1.55;text-align:left;background:var(--arena-hueso);border:2px solid var(--tinta);
   padding:11px;margin-top:10px}
-.dexmeta{background:#fff3d0;border:3px solid var(--oro);padding:11px;margin-top:11px;
+.dexmeta{background:var(--arena);border:3px solid var(--oro);padding:11px;margin-top:11px;
   font-family:'Alegreya Sans',sans-serif;font-size:13px;animation:brotar .3s ease both}
 .dexmeta b{font-family:'Silkscreen',monospace;font-size:10px;display:block;color:var(--titulo);margin-bottom:3px}
 #escanear.on{background:var(--fucsia);color:#fff;border-color:var(--fucsia)}
 
 /* ------------- equipo y caja ------------- */
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
-.slot{aspect-ratio:1;border-radius:50%;border:2px solid var(--tinta);background:#DCE8F4;
+.slot{aspect-ratio:1;border-radius:50%;border:2px solid var(--tinta);background:var(--arena);
   display:grid;place-items:center;position:relative;cursor:pointer;overflow:visible;
   transition:transform .14s,box-shadow .14s,border-color .14s}
 .slot.vacio{border-style:dashed;border-color:#A9C2DA;background:rgba(0,0,0,.04);cursor:default}
-.slot.vacio::after{content:'';width:34%;height:34%;border-radius:50%;background:#BCD2E6}
+.slot.vacio::after{content:'';width:34%;height:34%;border-radius:50%;background:var(--borde)}
 .slot:not(.vacio):hover{transform:translateY(-3px);box-shadow:var(--elev-2);border-color:var(--oro)}
 .slot img{width:88%;height:88%;object-fit:contain;image-rendering:auto}
 .slot .lv{position:absolute;bottom:-6px;right:-4px;font-family:'Silkscreen',monospace;font-size:8px;
@@ -289,7 +289,7 @@ body.enfoque main{padding-top:10px}
 @media(max-width:720px){.pc .lado+.lado{border-left:0;border-top:3px solid var(--tinta)}}
 .pc h4{font-family:'Silkscreen',monospace;font-size:11px;margin:0 0 12px;color:var(--mar)}
 .caja{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-height:340px;overflow:auto;
-  background:#F1F6FB;border:2px solid var(--tinta);padding:9px}
+  background:var(--arena);border:2px solid var(--tinta);padding:9px}
 @media(max-width:720px){.caja{grid-template-columns:repeat(4,1fr)}}
 .cel{aspect-ratio:1;border:2px solid #BCD2E6;background:var(--arena-hueso);display:grid;place-items:center;
   cursor:grab;position:relative;transition:border-color .12s,transform .12s}
@@ -304,11 +304,11 @@ body.enfoque main{padding-top:10px}
 .menuslot.ver{display:grid;gap:5px}
 .menuslot button{font-size:9px;padding:9px 11px;border:2px solid var(--tinta);
   background:var(--arena-hueso);color:var(--titulo);text-align:left}
-.menuslot button:hover{background:#EEF5FC}
+.menuslot button:hover{background:var(--arena)}
 .menuslot .tit{font-family:'Silkscreen',monospace;font-size:10px;color:var(--mar);padding:2px 4px 5px}
 
 /* ------------- ficha única del jugador ------------- */
-.fichaya{border:3px solid var(--oro);background:#fff8e8;padding:11px;display:flex;gap:11px;align-items:center}
+.fichaya{border:3px solid var(--oro);background:var(--arena);padding:11px;display:flex;gap:11px;align-items:center}
 .fichaya .av{width:44px;height:44px;border-radius:50%;border:2px solid var(--tinta);
   display:grid;place-items:center;font-family:'Silkscreen',monospace;font-size:12px;color:#fff;flex:0 0 auto;overflow:hidden}
 .fichaya .av img{width:100%;height:100%;object-fit:cover}
@@ -320,7 +320,7 @@ body.enfoque main{padding-top:10px}
 .npc-it{background:var(--arena-hueso);padding:8px 9px;display:grid;
   grid-template-columns:32px 1fr auto;gap:9px;align-items:center;cursor:grab;
   transition:background .12s,transform .12s}
-.npc-it:hover{background:#EEF5FC}
+.npc-it:hover{background:var(--arena)}
 .npc-it.arrastrado{opacity:.4}
 .npc-it .av{width:32px;height:32px;border-radius:50%;border:2px solid var(--tinta);
   display:grid;place-items:center;overflow:hidden;font-family:'Silkscreen',monospace;font-size:9px;color:#fff}
@@ -363,10 +363,10 @@ body.enfoque main{padding-top:10px}
 /* ------------- jugadores ------------- */
 .jug{background:var(--arena-hueso);border-bottom:2px solid #D9E6F2;padding:9px 10px;cursor:pointer;
   transition:background .12s}
-.jug:hover{background:#EEF5FC}
+.jug:hover{background:var(--arena)}
 .jug b{font-family:'Silkscreen',monospace;font-size:10px;display:block}
 .jug span{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
-.jugdet{background:#fff8e8;border:2px solid var(--oro);padding:10px;margin-top:8px}
+.jugdet{background:var(--arena);border:2px solid var(--oro);padding:10px;margin-top:8px}
 .jugdet h5{font-family:'Silkscreen',monospace;font-size:10px;margin:0 0 8px;color:var(--titulo)}
 .jugpk{display:flex;align-items:center;gap:8px;background:var(--arena-hueso);border:2px solid var(--tinta);
   padding:5px 7px;margin-bottom:5px}
@@ -455,7 +455,7 @@ body.enfoque #railIzq,body.enfoque #railDer{display:flex}
 .railbt:hover span{opacity:1}
 #railDer .railbt span{left:auto;right:74px}
 .railpk{width:64px;height:64px;border-radius:50%;border:2px solid var(--tinta);
-  background:#E4EDF6;display:grid;place-items:center;overflow:hidden;position:relative;
+  background:var(--arena);display:grid;place-items:center;overflow:hidden;position:relative;
   box-shadow:var(--elev-2);cursor:pointer;transition:transform .14s,border-color .14s}
 .railpk.vacio{opacity:.5;border-style:dashed;cursor:default}
 .railpk img{width:88%;height:88%;object-fit:contain}
@@ -487,7 +487,7 @@ body.herr-abierta #cajonHerr{display:flex;transform:none}
   padding:9px 11px;display:flex;justify-content:space-between;align-items:center;color:var(--mar)}
 .catgrp>summary::-webkit-details-marker{display:none}
 .catgrp>summary b{font-size:9px;background:var(--tinta);color:var(--oro);padding:3px 6px}
-.catgrp>summary:hover{background:#EEF5FC}
+.catgrp>summary:hover{background:var(--arena)}
 .catgrp[open]>summary{border-bottom:2px solid #D9E6F2}
 .cat{grid-template-columns:1fr auto auto!important}
 .precio{font-family:'Silkscreen',monospace;font-size:10px;color:var(--fucsia);white-space:nowrap}
@@ -536,7 +536,7 @@ body.herr-abierta #cajonHerr{display:flex;transform:none}
 .npceq .mini img{width:100%;height:100%;object-fit:contain}
 .npceq b{font-family:'Silkscreen',monospace;font-size:9px}
 .npceq button{font-size:8px;padding:4px 6px;border:2px solid var(--tinta-suave);background:var(--arena-hueso);color:var(--fucsia)}
-.npc-eq{background:#F1F6FB;border-top:2px solid var(--tinta);padding:7px 9px;display:grid;gap:4px}
+.npc-eq{background:var(--arena);border-top:2px solid var(--tinta);padding:7px 9px;display:grid;gap:4px}
 .npc-eq .fila2{display:flex;align-items:center;gap:7px}
 .npc-eq .fila2 .mini{width:24px;height:24px;border-radius:50%;border:2px solid var(--tinta);
   overflow:hidden;display:grid;place-items:center;background:#3566AB;flex:0 0 auto}
@@ -637,6 +637,69 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 .instant .vacio{background:var(--arena-hueso);padding:10px;font-family:'Alegreya Sans',sans-serif;
   font-size:12px;color:var(--txt-3);text-align:center}
 
+/* El verde de confirmación, con contraste en los dos modos */
+.npc-eq button,.jugpk button.sacar{border-color:#1F6B41;color:#1F6B41}
+.npc-eq button:hover,.jugpk button.sacar:hover{background:#1F6B41;color:#fff}
+html[data-tema="oscuro"] .npc-eq button,
+html[data-tema="oscuro"] .jugpk button.sacar{border-color:#6FD6A0;color:#6FD6A0}
+html[data-tema="oscuro"] .npc-eq button:hover,
+html[data-tema="oscuro"] .jugpk button.sacar:hover{background:#6FD6A0;color:#0B2340}
+
+/* ------------- formas de combate -------------
+   Cada forma se nota de lejos sin tapar la ilustración. */
+@keyframes latirMega{0%,100%{box-shadow:0 0 0 3px #C06BD8,0 0 14px 4px rgba(192,107,216,.55)}
+  50%{box-shadow:0 0 0 5px #C06BD8,0 0 26px 9px rgba(192,107,216,.8)}}
+@keyframes crecerDmax{0%,100%{transform:translate(-50%,-50%) scale(1.26)}
+  50%{transform:translate(-50%,-50%) scale(1.34)}}
+@keyframes pulsoDmax{0%,100%{box-shadow:0 0 0 4px #E05A7A,0 0 20px 7px rgba(224,90,122,.6)}
+  50%{box-shadow:0 0 0 7px #E05A7A,0 0 34px 13px rgba(224,90,122,.85)}}
+@keyframes brilloTera{0%,100%{filter:brightness(1.07) saturate(1.12)}
+  50%{filter:brightness(1.26) saturate(1.4)}}
+@keyframes girarFacetas{to{transform:rotate(360deg)}}
+@keyframes destelloZ{0%{opacity:0;transform:translate(-50%,6px) scale(.5)}
+  18%{opacity:1;transform:translate(-50%,-4px) scale(1.18)}
+  70%{opacity:1;transform:translate(-50%,-6px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-16px) scale(.9)}}
+@keyframes auraZ{0%,100%{box-shadow:0 0 0 3px var(--zc),0 0 16px 5px var(--zc)}
+  50%{box-shadow:0 0 0 6px var(--zc),0 0 32px 12px var(--zc)}}
+
+.tk.f-mega{animation:latirMega 1.5s ease-in-out infinite;z-index:7}
+.tk.f-dinamax,.tk.f-gmax{animation:crecerDmax 1.9s ease-in-out infinite,
+  pulsoDmax 1.9s ease-in-out infinite;z-index:8}
+.tk.f-tera{z-index:7}
+.tk.f-tera .rd{animation:brilloTera 1.7s ease-in-out infinite}
+.tk.f-tera::after{content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,var(--tc) 0 12%,transparent 12% 25%,var(--tc) 25% 37%,
+    transparent 37% 50%,var(--tc) 50% 62%,transparent 62% 75%,var(--tc) 75% 87%,transparent 87%);
+  opacity:.55;animation:girarFacetas 7s linear infinite}
+.tk.f-tera{box-shadow:0 0 0 3px var(--tc),0 0 20px 6px var(--tc)}
+.tk.conZ{animation:auraZ 1.1s ease-in-out infinite;z-index:9}
+.tk .marcaZ{position:absolute;left:50%;top:-16px;transform:translate(-50%,0);
+  font-family:'Silkscreen',monospace;font-size:19px;font-weight:700;color:#fff;
+  text-shadow:0 0 7px var(--zc),0 0 16px var(--zc),0 2px 0 rgba(0,0,0,.45);
+  pointer-events:none;animation:destelloZ 1.15s ease-out infinite;z-index:10}
+.tk .zlisto{position:absolute;right:-7px;top:-7px;width:19px;height:19px;border-radius:50%;
+  background:#E8A33D;border:2px solid var(--tinta);color:var(--tinta);display:grid;place-items:center;
+  font-family:'Silkscreen',monospace;font-size:10px;z-index:6}
+
+/* fila de botones de forma */
+.formas{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.formas button{font-family:'Silkscreen',monospace;font-size:8px;padding:7px 8px;
+  border:2px solid var(--borde);border-radius:var(--r-s);background:var(--arena-hueso);
+  color:var(--titulo);cursor:pointer;transition:all .13s}
+.formas button:hover:not(:disabled){border-color:var(--mar)}
+.formas button:disabled{opacity:.34;cursor:not-allowed}
+.formas button.on{color:#fff;border-color:transparent}
+.formas button.on[data-forma="mega"]{background:#9B45B8}
+.formas button.on[data-forma="dinamax"],.formas button.on[data-forma="gmax"]{background:#C83E60}
+.formas button.on[data-forma="tera"]{background:#2E9C90}
+.formas button.on[data-forma="z"]{background:#C07F18}
+.formas .tipoTera{font-family:'Alegreya Sans',sans-serif;font-size:12px;padding:5px 7px;
+  border-radius:var(--r-s);border:1px solid var(--borde);background:var(--arena-hueso);color:var(--txt)}
+.formas.compacta{gap:4px;margin:6px 0 0}
+.formas.compacta button{font-size:7px;padding:5px 6px;flex:1;min-width:0}
+.formas-vacio{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt-3);margin:0 0 10px}
+
 /* ------------- acordeones ------------- */
 .acc{background:var(--arena-hueso);border:1px solid #D3E0EE;border-radius:var(--r-m);
   box-shadow:var(--elev-1);margin-bottom:11px;overflow:hidden;transition:box-shadow .16s}
@@ -646,7 +709,7 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
   letter-spacing:.4px;color:var(--titulo);padding:13px 15px;display:flex;justify-content:space-between;
   align-items:center;gap:8px;transition:background .13s}
 .acc>summary:hover{background:var(--arena)}
-.acc[open]>summary{border-bottom:1px solid #E3EDF6;background:#F7FAFD}
+.acc[open]>summary{border-bottom:1px solid #E3EDF6;background:var(--arena)}
 .acc>summary::-webkit-details-marker{display:none}
 .acc>summary::after{content:'\25BC';font-size:8px;color:var(--txt-2);transition:transform .16s}
 .acc[open]>summary::after{transform:rotate(180deg)}
@@ -659,7 +722,7 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 .acc label{display:block;font-family:'Silkscreen',monospace;font-size:9px;color:var(--txt-2);margin:0 0 3px}
 .acc input,.acc select,.acc textarea{width:100%}
 .solojug{display:block} body.dm .solojug{display:none}
-.aviso{border:1px solid #BCD2E6;border-left:4px solid var(--mar);border-radius:var(--r-s);background:#EDF4FB;padding:11px 13px;margin-bottom:13px;
+.aviso{border:1px solid #BCD2E6;border-left:4px solid var(--mar);border-radius:var(--r-s);background:var(--arena);padding:11px 13px;margin-bottom:13px;
   font-family:'Alegreya Sans',sans-serif;font-size:13px;color:var(--titulo)}
 .c.ts{image-rendering:pixelated;background-repeat:no-repeat}
 
@@ -680,7 +743,7 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 /* ---- ventana de encuadre ---- */
 #encDlg{border:0;background:transparent;padding:0;max-width:640px;width:94%;overflow:visible}
 #encDlg::backdrop{background:rgba(16,65,134,.6);backdrop-filter:blur(3px)}
-.enc-lienzo{position:relative;background:#E9EFF6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 0h10v10H0zM10 10h10v10H10z' fill='%23dde7f1'/%3E%3C/svg%3E");
+.enc-lienzo{position:relative;background:var(--arena) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 0h10v10H0zM10 10h10v10H10z' fill='%23dde7f1'/%3E%3C/svg%3E");
   border:2px solid var(--tinta);border-radius:var(--r-s);overflow:hidden;cursor:grab;
   touch-action:none;user-select:none;margin-bottom:11px}
 .enc-lienzo.mov{cursor:grabbing}
@@ -725,8 +788,8 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 .dchips{display:flex;flex-wrap:wrap;gap:6px}
 .dado{position:relative;border:2px solid var(--tinta);background:var(--arena-hueso);padding:9px 11px;
   font-family:'Silkscreen',monospace;font-size:12px;color:var(--titulo)}
-.dado:hover{background:#EEF5FC}
-.dado.activo{background:#EEF5FC;box-shadow:var(--elev-2)}
+.dado:hover{background:var(--arena)}
+.dado.activo{background:var(--arena);box-shadow:var(--elev-2)}
 .dado .cnt{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;background:var(--fucsia);
   color:#fff;border:2px solid var(--tinta);border-radius:50%;font-size:9px;display:none;place-items:center}
 .dado.activo .cnt{display:grid}
@@ -745,7 +808,7 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 .datajos button:hover{border-style:solid;border-color:var(--titulo);color:var(--titulo);background:var(--arena-hueso)}
 #log{max-height:300px;overflow-y:auto;display:grid;gap:2px;background:var(--tinta);border:2px solid var(--tinta)}
 .tir{background:var(--arena-hueso);padding:9px 11px}
-.tir.mia{background:#EEF5FC}
+.tir.mia{background:var(--arena)}
 .tir .t1{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tir .q{font-family:'Silkscreen',monospace;font-size:10px}
 .tir .tot{font-family:'Silkscreen',monospace;font-size:20px}
@@ -754,22 +817,22 @@ body.enfoque #perfil .pie{display:block;font-size:10px;margin-top:4px;
 .caras{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .cara{font-family:'Silkscreen',monospace;font-size:9px;min-width:22px;text-align:center;
   padding:3px;border:2px solid var(--tinta-suave);background:var(--arena-hueso)}
-.cara.max{border-color:var(--selva);background:#e6f5ea;color:var(--selva)}
-.cara.min{border-color:var(--fucsia);background:#EDF4FB;color:var(--fucsia)}
+.cara.max{border-color:var(--selva);background:var(--arena);color:var(--selva)}
+.cara.min{border-color:var(--fucsia);background:var(--arena);color:var(--fucsia)}
 .cara.desc{opacity:.32;text-decoration:line-through}
 .fmu{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2);margin-top:4px}
 
 /* ------------- listas ------------- */
 .lista{display:grid;gap:2px;background:var(--tinta);border:2px solid var(--tinta)}
 .item{background:var(--arena-hueso);padding:9px 11px}
-.item.mia{background:#EEF5FC}
-.item.poke{background:#F1F6FB}
+.item.mia{background:var(--arena)}
+.item.poke{background:var(--arena)}
 .item .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item .nom{font-family:'Silkscreen',monospace;font-size:11px}
 .item .ini{font-family:'Silkscreen',monospace;font-size:14px;color:var(--fucsia)}
 .item .sub{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt-2)}
 .item a{color:var(--mar);font-family:'Alegreya Sans',sans-serif;font-size:12px}
-.pv{height:9px;background:#d8d2c4;border:2px solid var(--tinta);margin-top:5px}
+.pv{height:9px;background:var(--arena);border:2px solid var(--tinta);margin-top:5px}
 .pv i{display:block;height:100%;background:var(--selva)}
 .pv i.medio{background:var(--oro)} .pv i.bajo{background:var(--fucsia)}
 .pvtxt{font-family:'Silkscreen',monospace;font-size:9px;margin-top:3px;color:var(--txt-2)}
@@ -815,7 +878,8 @@ a{color:var(--mar)}
 
 /* Sobre las cajas azul profundo el texto siempre es claro */
 header,header *,.cab,.cab *,.orden,.orden *,.saldo,.cartera,.cartera *,
-.premio,.destino,.destino span,#railDinero,.jug b,.jug span{color:var(--sobre-oscuro)}
+.premio,.destino,.destino span,#railDinero{color:var(--sobre-oscuro)}
+.jug b{color:var(--titulo)} .jug span{color:var(--txt-3)}
 header .eyeb,.cartera span{color:var(--oro)}
 
 /* ---- superficies en ambos modos ---- */
@@ -907,7 +971,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v8 · copias</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v9 · formas</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -973,6 +1037,7 @@ footer code,footer b{color:#fff}
       <div class="fila" style="margin-top:8px;display:flex;gap:6px">
         <button class="bt rosa" id="mapaNuevo" style="flex:1;white-space:nowrap">+ MAPA</button>
         <button class="bt" id="mapaEditar" style="flex:1;white-space:nowrap">EDITAR</button>
+        <button class="bt" id="mapaCopiar" style="flex:1;white-space:nowrap">DUPLICAR</button>
       </div>
       <p class="nota" id="imgInfo">Al elegir un escenario, la mesa entera cambia sola. Las fichas y la niebla que dejes en cada uno se quedan ahí.</p>
       <div class="fila" style="margin-top:8px">
@@ -1414,6 +1479,10 @@ footer code,footer b{color:#fff}
       <datalist id="listaMov"></datalist>
       <label>USAR EN LA MESA</label>
       <div class="movbt" id="dMovBt"></div>
+
+      <label>FORMAS DE COMBATE</label>
+      <div class="formas" id="dFormas"></div>
+      <p class="formas-vacio" id="dFormasNota"></p>
     </div>
 
     <div id="dEquipoNpc" style="display:none">
@@ -1757,7 +1826,9 @@ function dibujarTokens(){
   // solo desplaza la que ya está en pantalla. Adiós al parpadeo.
   const firma = visibles.map(t=>[t.id, t.color, t.img, t.nivel, t.nombre,
     (t.cond||[]).join(''), (t.objeto&&t.objeto.img)||'', sel===t.id,
-    soyDM||t.dueno===yo].join('~')).join('|');
+    t.forma ? t.forma.modo+(t.forma.color||'') : '',
+    (t.zDestello && Date.now()<t.zDestello.hasta) ? t.zDestello.color : '',
+    zArmado===t.id, soyDM||t.dueno===yo].join('~')).join('|');
 
   if(firma !== cacheTokens){
     capa.innerHTML = visibles.map(t=>{
@@ -1765,8 +1836,15 @@ function dibujarTokens(){
       const ini = (t.nombre||'?').slice(0,2).toUpperCase();
       const cond = t.cond||[];
       const anillo = cond.length ? `;box-shadow:0 0 0 3px ${COLCOND[cond[0]]||'#fff'},0 2px 0 rgba(0,0,0,.35)` : '';
-      return `<div class="tk ${mio?'mio':''} ${t.especie?'pk':''} ${sel===t.id?'sel':''}" data-id="${t.id}"
-        style="width:${(1/w)*100}%;height:${(1/h)*100}%;background:${t.color}${anillo}">
+      const fm = t.forma || null;
+      const zOn = t.zDestello && Date.now() < t.zDestello.hasta;
+      const clasesF = (fm ? ' f-'+fm.modo : '') + (zOn ? ' conZ' : '');
+      const varsF = (fm && fm.modo==='tera' ? `;--tc:${fm.color||'#5ED3C6'}` : '')
+                  + (zOn ? `;--zc:${t.zDestello.color}` : '');
+      return `<div class="tk ${mio?'mio':''} ${t.especie?'pk':''} ${sel===t.id?'sel':''}${clasesF}" data-id="${t.id}"
+        style="width:${(1/w)*100}%;height:${(1/h)*100}%;background:${t.color}${anillo}${varsF}">
+        ${zOn?'<span class="marcaZ">Z</span>':''}
+        ${(zArmado===t.id && !zOn)?'<span class="zlisto">Z</span>':''}
         <span class="rd">${t.img?`<img src="${t.img}" alt="">`:esc(ini)}</span>
         ${cond.length?`<span class="cnd">${cond.map(c=>`<i style="background:${COLCOND[c]||'#fff'}" title="${c}"></i>`).join('')}</span>`:''}
         ${t.nivel?`<span class="lv">${t.nivel}</span>`:''}
@@ -1826,10 +1904,15 @@ function dibujarFichas(){
           pct<=0?'fuera de combate':pct<=25?'muy malherido':pct<=55?'herido':'en pie'}</div>`}
       ${(()=>{ const tk=S.tokens.find(x=>x.id===f.tokenId);
         const mv=movsDe(tk);
-        return (editable && f.especie && mv.length)
+        if(tk && tk.forma){ /* la etiqueta se añade abajo */ }
+        if(!editable || !f.especie) return '';
+        const movsHtml = mv.length
           ? `<div class="movs2">${mv.map((m,i)=>
               `<button data-mov="${f.id}|${i}" title="${esc(m)}">${esc(m)}</button>`).join('')}</div>`
-          : ''; })()}
+          : '';
+        if(tk) sondearFormas(tk);
+        const formasHtml = tk ? `<div class="formas compacta">${construirBotonesForma(tk, true)}</div>` : '';
+        return movsHtml + formasHtml; })()}
       ${editable?`<div class="mini">
         <button data-h="${f.id}" data-d="-5">−5</button><button data-h="${f.id}" data-d="-1">−1</button>
         <button data-h="${f.id}" data-d="1">+1</button><button data-h="${f.id}" data-d="5">+5</button>
@@ -2061,11 +2144,13 @@ function abrirDlg(t){
   if($('#dObj')) $('#dObj').value = objetoTmp ? objetoTmp.nombre : '';
   pintarObjetoPrev(objetoTmp);
   montarMovimientos(t);
+  sondearFormas(t);
+  pintarBotonesForma();
   if($('#dEquipoNpc')){
     $('#dEquipoNpc').style.display = t.esNpc ? 'block' : 'none';
     if(t.esNpc) pintarEquipoNpc(t.esNpc);
   }
-  $('#dDel').style.display = (!t.esPk && (soyDM || t.dueno===yo)) ? '' : 'none';
+  $('#dDel').style.display = (!t.esPk && !t.esNpcPk && (soyDM || t.dueno===yo)) ? '' : 'none';
   $('#dDueno').disabled = !soyDM;
   $('#dlg').showModal();
 }
@@ -2082,7 +2167,22 @@ $('#dOk').onclick=()=>{
     n.pvMax  = +$('#dPvMax').value || n.pvMax;
     n.objeto = objetoTmp;
     n.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
-    $('#dlg').close(); pintarNpcs(); enviar('estado', S);
+    propagarNpc(n);                 // lo que ya está en la mesa se pone al día
+    $('#dlg').close(); pintarNpcs(); pintar(); enviar('estado', S);
+    return;
+  }
+  if(t.esNpcPk){                    // un Pokémon del equipo de un NPC
+    const {npc, pk} = t.esNpcPk;
+    pk.nombre = $('#dNom').value.trim() || pk.nombre;
+    pk.nivel  = +$('#dNivel').value || pk.nivel;
+    pk.color  = $('#dColor').value;
+    pk.pvMax  = +$('#dPvMax').value || pk.pvMax;
+    pk.atk    = +$('#dAtk').value || 0;
+    pk.dmg    = $('#dDmg').value.trim();
+    pk.objeto = objetoTmp;
+    pk.movs   = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
+    propagarNpcPk(npc, pk);
+    $('#dlg').close(); pintarNpcs(); pintar(); enviar('estado', S);
     return;
   }
   if(t.esPk){                       // se está editando un Pokémon guardado, no una pieza
@@ -2875,8 +2975,31 @@ const OBJETOS = [
   +'<path d="M12 12 A8 8 0 0 0 20 22 M52 12 A8 8 0 0 1 44 22" stroke="#104186" stroke-width="3" fill="none"/>'
   +'<path d="M32 30 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#DCE8F4" stroke="#104186" stroke-width="2"/>'
   +'<rect x="28" y="42" width="8" height="8" fill="#82B8DE" stroke="#104186" stroke-width="3"/>'
-  +'<rect x="19" y="50" width="26" height="7" fill="#82B8DE" stroke="#104186" stroke-width="3"/>']
+  +'<rect x="19" y="50" width="26" height="7" fill="#82B8DE" stroke="#104186" stroke-width="3"/>'],
+
+  /* ---- los cuatro que desbloquean las formas de combate ---- */
+  ['omni','Omni Brazalete','#C06BD8',
+   '<circle cx="32" cy="32" r="19" fill="none" stroke="#104186" stroke-width="4"/>'
+  +'<circle cx="32" cy="32" r="19" fill="none" stroke="#C06BD8" stroke-width="2"/>'
+  +'<path d="M32 15 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 Z" fill="#C06BD8" stroke="#104186" stroke-width="2.5"/>'],
+  ['anilloZ','Anillo Z','#E8A33D',
+   '<circle cx="32" cy="34" r="18" fill="none" stroke="#104186" stroke-width="4"/>'
+  +'<circle cx="32" cy="34" r="18" fill="none" stroke="#E8A33D" stroke-width="2"/>'
+  +'<path d="M24 24 H41 L25 44 H42" fill="none" stroke="#104186" stroke-width="5" stroke-linejoin="miter"/>'
+  +'<path d="M24 24 H41 L25 44 H42" fill="none" stroke="#E8A33D" stroke-width="2.5"/>'],
+  ['dmax','Brazalete Dinamax','#E05A7A',
+   '<rect x="12" y="24" width="40" height="18" rx="9" fill="#DCE8F4" stroke="#104186" stroke-width="3"/>'
+  +'<circle cx="32" cy="33" r="9" fill="#E05A7A" stroke="#104186" stroke-width="3"/>'
+  +'<path d="M32 27 v12 M26 33 h12" stroke="#fff" stroke-width="2.5"/>'],
+  ['tera','Orbe Teracristal','#5ED3C6',
+   '<path d="M32 9 L50 22 L43 46 H21 L14 22 Z" fill="#5ED3C6" stroke="#104186" stroke-width="3"/>'
+  +'<path d="M32 9 L32 46 M14 22 L43 46 M50 22 L21 46" stroke="#104186" stroke-width="2"/>'
+  +'<rect x="23" y="48" width="18" height="7" fill="#DCE8F4" stroke="#104186" stroke-width="2.5"/>']
 ];
+
+/* Qué forma desbloquea cada objeto. El director los entrega como cualquier
+   otro objeto clave, y los botones aparecen solos en la ficha. */
+const LLAVE_FORMA = { mega:'omni', z:'anilloZ', dinamax:'dmax', gmax:'dmax', tera:'tera' };
 
 function pintarObjetos(){
   const t=S.objetos||[];
@@ -3522,6 +3645,7 @@ $('#dImgArch').onchange = async ()=>{
   if(fi) fi.img = url;                 // la imagen vive en la ficha, no solo en la pieza
   if(t.esPk) t.esPk.img = url;
   if(t.esNpc) t.esNpc.img = url;
+  if(t.esNpcPk) t.esNpcPk.pk.img = url;
   pv.innerHTML = `<img src="${url}" alt="">`;
   $('#dImgArch').value='';
   pintar();
@@ -3531,6 +3655,7 @@ $('#dImgQuitar').onclick = ()=>{
   t.img = '';
   const fi = S.fichas.find(x=>x.tokenId===t.id); if(fi) fi.img='';
   if(t.esPk) t.esPk.img=''; if(t.esNpc) t.esNpc.img='';
+  if(t.esNpcPk) t.esNpcPk.pk.img='';
   $('#dPrev').innerHTML = esc((t.nombre||'?').slice(0,2).toUpperCase());
   pintar();
 };
@@ -3558,9 +3683,76 @@ function pintarNpcs(){
       <div class="fila2">
         <div class="mini" style="background:${pk.color||'#3566AB'}">${pk.img?`<img src="${pk.img}" alt="">`:''}</div>
         <b>${esc(pk.nombre)} · Nv ${pk.nivel||1}${pk.objeto?' · '+esc(pk.objeto.nombre):''}</b>
+        <button data-editapk="${n.id}|${i}">EDITAR</button>
         <button data-sacar="${n.id}|${i}">SACAR</button>
       </div>`).join('')}</div>` : '' }`;
   }).join('') : '<div class="npc-it" style="grid-template-columns:1fr;cursor:default"><span>Sin fichas guardadas. Crea una o guarda la que tengas seleccionada en el tablero.</span></div>';
+}
+
+/* Recorre todos los escenarios, no solo el actual: una ficha puesta en
+   Ciudad Cumbia también se pone al día aunque estemos en otro mapa. */
+function todasLasPiezas(){
+  const out = S.tokens.slice();
+  for(const [mapa, arr] of Object.entries(S.piezas||{})){
+    if(mapa === S.nombreMapa || !Array.isArray(arr)) continue;
+    arr.forEach(t=>out.push(t));
+  }
+  return out;
+}
+function fichaDe(t){ return S.fichas.find(f=>f.tokenId === t.id); }
+
+/* Al editar la plantilla de un NPC, las piezas que salieron de ella heredan
+   los cambios. Lo que el director haya tocado en la mesa (PS actuales,
+   estados, posición) se respeta. */
+function propagarNpc(n){
+  let tocadas = 0;
+  todasLasPiezas().filter(t=>t.npc === n.id && !t.npcPk).forEach(t=>{
+    t.nombre = n.nombre; t.nivel = n.nivel; t.img = n.img || '';
+    t.color = n.color || t.color; t.especie = n.especie || '';
+    t.tipos = n.tipos || ''; t.atk = n.atk || 0; t.dmg = n.dmg || '';
+    t.objeto = n.objeto || null; t.movs = n.movs || [];
+    const f = fichaDe(t);
+    if(f){
+      f.nombre = n.nombre; f.img = n.img || ''; f.nivel = n.nivel;
+      f.especie = n.especie || '';
+      if(n.pvMax){ const prop = f.pvMax ? f.pv / f.pvMax : 1;
+        f.pvMax = n.pvMax; f.pv = Math.max(1, Math.round(n.pvMax * prop)); }
+    }
+    tocadas++;
+  });
+  if(tocadas) anotar(`<b>${esc(n.nombre)}</b> actualizado · ${tocadas} `
+    + (tocadas===1?'ficha en la mesa':'fichas en la mesa'), false);
+  return tocadas;
+}
+function propagarNpcPk(n, pk){
+  let tocadas = 0;
+  todasLasPiezas().filter(t=>t.npcPk === pk.id).forEach(t=>{
+    t.nombre = pk.nombre; t.nivel = pk.nivel; t.img = pk.img || '';
+    t.color = pk.color || t.color; t.especie = pk.especie || '';
+    t.objeto = pk.objeto || null; t.movs = pk.movs || [];
+    const f = fichaDe(t);
+    if(f){
+      f.nombre = pk.nombre; f.img = pk.img || ''; f.nivel = pk.nivel;
+      const max = pk.pvMax || Math.round((pk.nivel||1)*4.5);
+      const prop = f.pvMax ? f.pv / f.pvMax : 1;
+      f.pvMax = max; f.pv = Math.max(1, Math.round(max * prop));
+    }
+    tocadas++;
+  });
+  if(tocadas) anotar(`<b>${esc(pk.nombre)}</b> actualizado · ${tocadas} `
+    + (tocadas===1?'ficha en la mesa':'fichas en la mesa'), false);
+  return tocadas;
+}
+
+/* Abre el editor sobre un Pokémon guardado en el equipo de un NPC. */
+function editarPokemonNpc(idNpc, i){
+  const n = (S.npcs||[]).find(v=>v.id===idNpc); if(!n) return;
+  const pk = (n.equipo||[])[i]; if(!pk) return;
+  abrirDlg(Object.assign({}, pk, {
+    esNpcPk:{ npc:n, pk },
+    pvMax: pk.pvMax || Math.round((pk.nivel||1)*4.5),
+    pv: pk.pvMax || Math.round((pk.nivel||1)*4.5),
+    dueno:'', x:0, y:0 }));
 }
 
 function ponerNpc(id, x, y){
@@ -3578,6 +3770,8 @@ function ponerNpc(id, x, y){
 }
 
 $('#listaNpcs').addEventListener('click', e=>{
+  const ed = e.target.closest('[data-editapk]');
+  if(ed){ const [idn, i] = ed.dataset.editapk.split('|'); editarPokemonNpc(idn, +i); return; }
   const sa = e.target.closest('[data-sacar]');
   if(sa){ const [idn, i] = sa.dataset.sacar.split('|'); sacarPokemonNpc(idn, +i); return; }
   const b = e.target.closest('[data-npcacc]'); if(!b) return;
@@ -3702,12 +3896,23 @@ function pintarEquipoNpc(n){
   c.innerHTML = L.length ? L.map((pk,i)=>`
     <div class="it">
       <div class="mini" style="background:${pk.color||'#3566AB'}">${pk.img?`<img src="${pk.img}" alt="">`:''}</div>
-      <b>${esc(pk.nombre)} · Nv ${pk.nivel||1}</b>
+      <b>${esc(pk.nombre)} · Nv ${pk.nivel||1}${pk.objeto?' · '+esc(pk.objeto.nombre):''}${
+        (pk.movs||[]).length?' · '+pk.movs.length+' mov':''}</b>
+      <button data-eqedit="${i}">EDITAR</button>
       <button data-eqdel="${i}">✕</button>
     </div>`).join('')
     : '<div class="it" style="grid-template-columns:1fr"><b>Sin Pokémon guardados</b></div>';
 }
 if($('#dEqLista')) $('#dEqLista').addEventListener('click', e=>{
+  const ed = e.target.closest('[data-eqedit]');
+  if(ed){
+    const n = editando && editando.esNpc; if(!n) return;
+    const i = +ed.dataset.eqedit;
+    // se cierra la ficha del NPC y se abre la del Pokémon
+    $('#dlg').close();
+    setTimeout(()=>editarPokemonNpc(n.id, i), 60);
+    return;
+  }
   const b = e.target.closest('[data-eqdel]'); if(!b) return;
   const n = editando && editando.esNpc; if(!n) return;
   n.equipo = (n.equipo||[]).filter((_,i)=> i !== +b.dataset.eqdel);
@@ -3741,7 +3946,7 @@ function sacarPokemonNpc(idNpc, i, x, y){
   const n = (S.npcs||[]).find(v=>v.id===idNpc); if(!n) return;
   const pk = (n.equipo||[])[i]; if(!pk) return;
   const ps = Math.round((pk.nivel||1)*4.5);
-  const t = { id:id8(), npc:n.id, nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
+  const t = { id:id8(), npc:n.id, npcPk:pk.id, nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
               nivel:pk.nivel, img:pk.img, color:pk.color||'#3566AB', dueno:'',
               objeto: pk.objeto || null, movs: pk.movs || [],
               x: x!==undefined?x:Math.min(5,W()-1), y: y!==undefined?y:Math.min(5,H()-1) };
@@ -4186,6 +4391,64 @@ function carpetaDe(n){
   return 'Sin carpeta';
 }
 
+
+/* ---------- duplicar un escenario ----------
+   Copia idéntica: la rejilla, la imagen con su encuadre, la niebla, las
+   piezas donde están y sus fichas. Las copias reciben identificadores
+   nuevos para que mover una no mueva la otra. */
+async function duplicarEscenario(){
+  const orig = S.nombreMapa;
+  const filas = buscarMapa(orig);
+  if(!filas){ anotar('No se pudo leer este escenario.', false); return; }
+
+  const propio = (S.propios||{})[orig];
+  const tag = propio && TAGS.includes(propio.tag) ? propio.tag : carpetaDe(orig);
+  const piezas = (orig === S.nombreMapa ? S.tokens : (S.piezas||{})[orig]) || [];
+  const niebla = (orig === S.nombreMapa ? S.niebla : (S.nieblas||{})[orig]) || [];
+  const img = (S.imgs||{})[orig] || MAPAS_IMG[orig] || '';
+
+  const si = await confirmarNubia({
+    titulo:'DUPLICAR ESCENARIO',
+    texto:`Se crea una copia de <b>${esc(orig)}</b> con todo lo que tiene encima:<br>`
+        + `${filas[0].length} × ${filas.length} casillas`
+        + (piezas.length ? ` · ${piezas.length} ficha${piezas.length===1?'':'s'}` : ' · sin fichas')
+        + (niebla.length ? ` · ${niebla.length} casillas de niebla` : '')
+        + (img ? ' · con imagen de fondo' : '')
+        + `.<br><br>La copia es independiente: cambiarla no toca el original.`,
+    si:'DUPLICAR', no:'CANCELAR' });
+  if(!si) return;
+
+  const nom = nombreLibre(orig + ' (copia)');
+  S.propios = S.propios || {}; S.imgs = S.imgs || {};
+  S.nieblas = S.nieblas || {}; S.piezas = S.piezas || {}; S.encuadres = S.encuadres || {};
+
+  S.propios[nom] = { filas: filas.slice(), tag };
+  if(img) S.imgs[nom] = img;
+  if(S.encuadres[orig]) S.encuadres[nom] = Object.assign({}, S.encuadres[orig]);
+  S.nieblas[nom] = niebla.slice();
+
+  // las piezas se clonan con identificadores nuevos, y sus fichas con ellas
+  const copias = [];
+  piezas.forEach(t=>{
+    const c = JSON.parse(JSON.stringify(t));
+    c.id = id8();
+    copias.push(c);
+    const f = S.fichas.find(x=>x.tokenId === t.id);
+    if(f){
+      const fc = JSON.parse(JSON.stringify(f));
+      fc.id = id8(); fc.tokenId = c.id; fc.enIniciativa = false; fc.ini = 0;
+      S.fichas.push(fc);
+    }
+  });
+  S.piezas[nom] = copias;
+
+  anotar(`<b>${esc(orig)}</b> duplicado como <b>${esc(nom)}</b>`
+       + (copias.length ? ` · ${copias.length} ficha${copias.length===1?'':'s'} copiada${copias.length===1?'':'s'}` : ''));
+  pintarSelMapa(); pintarRegion();
+  irAlEscenario(nom);
+}
+$('#mapaCopiar').onclick = duplicarEscenario;
+
 $('#mapaNuevo').onclick  = ()=> abrirMapaDlg(null);
 $('#mapaEditar').onclick = ()=> abrirMapaDlg(S.nombreMapa);
 $('#mapaNo').onclick     = ()=> $('#mapaDlg').close();
@@ -4371,6 +4634,167 @@ function editarNombrePerfil(nodo){
   };
 }
 
+
+/* ===================== FORMAS DE COMBATE =====================
+   Mega, Teracristal, Dinamax, Gigantamax y movimientos Z. Cada una se
+   desbloquea con su objeto clave, y el director los reparte como siempre. */
+const COLTIPO = {
+  normal:'#9199a1', fire:'#e0602c', water:'#3b7fd1', grass:'#4ca64c',
+  electric:'#e0b000', ice:'#6fc4d8', fighting:'#c0392b', poison:'#8e44ad',
+  ground:'#b9813f', flying:'#7aa5d8', psychic:'#d6467e', bug:'#8aa832',
+  rock:'#a08055', ghost:'#6b5b95', dragon:'#5a4fcf', dark:'#4a4039',
+  steel:'#8794a3', fairy:'#d87fa8'
+};
+const NOMTIPO = {
+  normal:'Normal', fire:'Fuego', water:'Agua', grass:'Planta', electric:'Eléctrico',
+  ice:'Hielo', fighting:'Lucha', poison:'Veneno', ground:'Tierra', flying:'Volador',
+  psychic:'Psíquico', bug:'Bicho', rock:'Roca', ghost:'Fantasma', dragon:'Dragón',
+  dark:'Siniestro', steel:'Acero', fairy:'Hada'
+};
+const FORMAS = {
+  mega:   { nom:'MEGA',        etiqueta:'Megaevolución' },
+  gmax:   { nom:'GIGANTAMAX',  etiqueta:'Gigantamax' },
+  dinamax:{ nom:'DINAMAX',     etiqueta:'Dinamax' },
+  tera:   { nom:'TERA',        etiqueta:'Teracristalización' },
+};
+
+function tieneLlave(modo){
+  return soyDM || (S.objetos||[]).includes(LLAVE_FORMA[modo]);
+}
+
+/* PokéAPI guarda las formas alternativas como especies aparte. Se consulta
+   una sola vez por especie y se recuerda, incluso si no existe. */
+const cacheForma = new Map();
+async function spriteForma(especie, modo){
+  const base = slugObjeto(especie);
+  if(!base) return null;
+  const clave = base + '|' + modo;
+  if(cacheForma.has(clave)) return cacheForma.get(clave);
+  const sufijos = modo === 'mega' ? ['-mega','-mega-x','-mega-y']
+                : modo === 'gmax' ? ['-gmax'] : [];
+  let hallado = null;
+  for(const suf of sufijos){
+    try{
+      const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(base + suf));
+      if(!r.ok) continue;
+      const j = await r.json();
+      hallado = {
+        img: j.sprites?.other?.['official-artwork']?.front_default || j.sprites?.front_default || '',
+        nombre: j.name, tipos: j.types.map(x=>x.type.name).join(' / ')
+      };
+      break;
+    }catch{}
+  }
+  cacheForma.set(clave, hallado);
+  return hallado;
+}
+
+/* Qué formas puede hacer esta pieza ahora mismo. */
+const formasPosibles = new Map();     // id de pieza -> {mega:bool, gmax:bool}
+async function sondearFormas(t){
+  if(!t || !t.especie) return;
+  const clave = slugObjeto(t.especie);
+  if(formasPosibles.has(clave)) return formasPosibles.get(clave);
+  formasPosibles.set(clave, {mega:false, gmax:false});   // provisional
+  const [m, g] = await Promise.all([spriteForma(t.especie,'mega'), spriteForma(t.especie,'gmax')]);
+  const r = { mega: !!m, gmax: !!g };
+  formasPosibles.set(clave, r);
+  pintarBotonesForma();
+  return r;
+}
+
+function formaDe(t){ return (t && t.forma) || null; }
+
+/* Enciende o apaga una forma. Tera pide el tipo; las demás no. */
+async function alternarForma(t, modo, tipoTera){
+  if(!t) return;
+  if(!tieneLlave(modo)){
+    anotar('Hace falta el objeto clave para eso.', false); return;
+  }
+  const actual = formaDe(t);
+  if(actual && actual.modo === modo){
+    if(actual.imgBase !== undefined) t.img = actual.imgBase;
+    t.forma = null;
+    anotar(`<b>${esc(t.nombre)}</b> vuelve a su forma normal`);
+    pintar(); guardarFormaEnPokemon(t); enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
+    return;
+  }
+
+  if(modo === 'tera'){
+    const tipo = tipoTera || (t.tipos||'normal').split('/')[0].trim().toLowerCase() || 'normal';
+    t.forma = { modo:'tera', tipo, color: COLTIPO[tipo] || '#5ED3C6' };
+    anotar(`<b>${esc(t.nombre)}</b> teracristaliza · tipo <b>${esc(NOMTIPO[tipo]||tipo)}</b>`);
+  } else if(modo === 'dinamax'){
+    t.forma = { modo:'dinamax' };
+    anotar(`<b>${esc(t.nombre)}</b> usa <b>Dinamax</b>`);
+  } else {
+    // mega y gigantamax cambian la ilustración
+    const f = await spriteForma(t.especie, modo);
+    if(!f){
+      anotar(`<b>${esc(t.nombre)}</b> no tiene forma ${FORMAS[modo].etiqueta}.`, false);
+      return;
+    }
+    t.forma = { modo, img:f.img, imgBase:t.img, tipos:f.tipos };
+    if(f.img) t.img = f.img;
+    anotar(`<b>${esc(t.nombre)}</b> usa <b>${FORMAS[modo].etiqueta}</b>`);
+  }
+  pintar(); guardarFormaEnPokemon(t);
+  enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
+}
+
+/* Al apagar mega o gigantamax hay que devolver la ilustración original. */
+function restaurarImagen(t){
+  const f = formaDe(t);
+  if(f && f.imgBase !== undefined) t.img = f.imgBase;
+}
+/* La forma viaja con el Pokémon guardado, no solo con la pieza. */
+function guardarFormaEnPokemon(t){
+  if(!t.pk) return;
+  const e = equipoLeer(t.dueno || yo);
+  const pk = e.eq.concat(e.caja).find(x=>x && x.id === t.pk);
+  if(pk){ pk.forma = t.forma; if(t.forma && t.forma.imgBase === undefined) pk.img = t.img; }
+}
+
+/* ---------- movimientos Z ---------- */
+let zArmado = null;        // id de la pieza que tiene el Z preparado
+const cacheTipoMov = new Map();
+async function tipoDeMovimiento(nombre){
+  const sl = slugObjeto(nombre);
+  if(!sl) return 'normal';
+  if(cacheTipoMov.has(sl)) return cacheTipoMov.get(sl);
+  let tipo = 'normal';
+  try{
+    const r = await fetch('https://pokeapi.co/api/v2/move/' + encodeURIComponent(sl));
+    if(r.ok){ const j = await r.json(); tipo = j.type?.name || 'normal'; }
+  }catch{}
+  cacheTipoMov.set(sl, tipo);
+  return tipo;
+}
+function armarZ(t){
+  if(!tieneLlave('z')){ anotar('Hace falta el Anillo Z.', false); return; }
+  zArmado = (zArmado === t.id) ? null : t.id;
+  anotar(zArmado
+    ? `<b>${esc(t.nombre)}</b> prepara el poder Z. Su próximo movimiento será Z.`
+    : `<b>${esc(t.nombre)}</b> guarda el poder Z.`, false);
+  pintarBotonesForma(); pintar();
+}
+/* El destello dura unos segundos y luego la pieza vuelve a su aspecto. */
+async function dispararZ(t, movimiento){
+  const tipo = await tipoDeMovimiento(movimiento);
+  t.zDestello = { tipo, color: COLTIPO[tipo] || '#E8A33D', hasta: Date.now() + 5000 };
+  zArmado = null;
+  anotar(`<b>${esc(t.nombre)}</b> desata el <b>Movimiento Z</b> de tipo `
+       + `<b>${esc(NOMTIPO[tipo]||tipo)}</b> con ${esc(movimiento)}`);
+  pintar(); pintarBotonesForma();
+  enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
+  setTimeout(()=>{
+    if(t.zDestello && Date.now() >= t.zDestello.hasta){
+      t.zDestello = null; pintar();
+      if(soyDM) enviar('estado', S);
+    }
+  }, 5200);
+}
+
 /* ===================== MOVIMIENTOS ===================== */
 /* PokéAPI da la lista completa de lo que cada especie puede aprender.
    Se usa tal cual: nada de inventar movimientos que no le corresponden. */
@@ -4429,15 +4853,17 @@ function anunciarMovimiento(t, mov){
 /* ---------- dentro del editor de ficha ---------- */
 async function montarMovimientos(t){
   const caja = $('#dMovs'); if(!caja) return;
-  const esPokemon = !!(t.especie || (t.esPk && t.esPk.especie) || (t.esNpc && t.esNpc.especie));
+  const esPokemon = !!(t.especie || (t.esPk && t.esPk.especie)
+    || (t.esNpc && t.esNpc.especie) || (t.esNpcPk && t.esNpcPk.pk.especie) || t.esNpcPk);
   caja.style.display = esPokemon ? 'block' : 'none';
   if(!esPokemon) return;
 
-  const actuales = movsDe(t.esPk || t.esNpc || t);
+  const actuales = movsDe(t.esPk || t.esNpc || (t.esNpcPk && t.esNpcPk.pk) || t);
   for(let i=0;i<4;i++) $('#dMov'+i).value = actuales[i] || '';
   pintarBotonesMov(t);
 
-  const especie = t.especie || (t.esPk&&t.esPk.especie) || (t.esNpc&&t.esNpc.especie);
+  const especie = t.especie || (t.esPk&&t.esPk.especie) || (t.esNpc&&t.esNpc.especie)
+    || (t.esNpcPk&&t.esNpcPk.pk.especie);
   $('#movInfo').textContent = 'Consultando los movimientos de '+especie+'…';
   const lista = await movsDeEspecie(especie);
   $('#listaMov').innerHTML = lista.map(m=>`<option value="${esc(m)}">`).join('');
@@ -4458,7 +4884,83 @@ function pintarBotonesMov(t){
 if($('#dMovBt')) $('#dMovBt').addEventListener('click', e=>{
   const b = e.target.closest('[data-usar]'); if(!b || b.disabled) return;
   const t = editando; if(!t) return;
-  anunciarMovimiento(t, $('#dMov'+b.dataset.usar).value.trim());
+  const mv = $('#dMov'+b.dataset.usar).value.trim();
+  if(zArmado === t.id) dispararZ(t, mv);
+  else anunciarMovimiento(t, mv);
+});
+
+
+/* ---------- botones de forma ---------- */
+/* Se dibujan a partir de lo que esta pieza puede hacer y de los objetos
+   clave que tenga la mesa. Lo que no se puede, se ve apagado y dice por qué. */
+function construirBotonesForma(t, compacto){
+  if(!t || !t.especie) return '';
+  const sop = formasPosibles.get(slugObjeto(t.especie)) || {mega:false, gmax:false};
+  const fm = t.forma || null;
+  const bt = (modo, texto, puede, motivo) => {
+    const activo = fm && fm.modo === modo;
+    const falta = !tieneLlave(modo);
+    const off = falta || !puede;
+    return `<button data-forma="${modo}" data-tk="${t.id}" ${off?'disabled':''}
+      class="${activo?'on':''}" title="${esc(falta ? 'Falta el objeto clave' : (motivo||texto))}">${texto}</button>`;
+  };
+  let h = '';
+  h += bt('mega','MEGA', sop.mega, sop.mega?'Megaevolución':'Esta especie no tiene megaevolución');
+  h += bt('gmax','GIGANTA', sop.gmax, sop.gmax?'Gigantamax':'Esta especie no tiene gigantamax');
+  h += bt('dinamax','DINAMAX', true, 'Dinamax');
+  h += bt('tera','TERA', true, 'Teracristalización');
+  const zOn = zArmado === t.id;
+  h += `<button data-zarm="${t.id}" ${tieneLlave('z')?'':'disabled'} class="${zOn?'on':''}"
+    data-forma="z" title="${tieneLlave('z')?'Prepara el próximo movimiento como Z':'Falta el Anillo Z'}">Z</button>`;
+  if(!compacto){
+    const tipoAct = (fm && fm.modo==='tera') ? fm.tipo : '';
+    h += `<select class="tipoTera" data-tera="${t.id}" title="Tipo al teracristalizar">
+      ${Object.keys(COLTIPO).map(k=>
+        `<option value="${k}" ${k===tipoAct?'selected':''}>${esc(NOMTIPO[k])}</option>`).join('')}
+    </select>`;
+  }
+  return h;
+}
+function pintarBotonesForma(){
+  const c = $('#dFormas');
+  if(c && editando){
+    const t = editando;
+    if(!t.especie){
+      c.innerHTML = '';
+      $('#dFormasNota').textContent = 'Solo los Pokémon pueden cambiar de forma.';
+    } else {
+      c.innerHTML = construirBotonesForma(t, false);
+      const faltan = ['mega','gmax','dinamax','tera','z'].filter(m=>!tieneLlave(m));
+      $('#dFormasNota').textContent = faltan.length
+        ? 'Las formas apagadas esperan su objeto clave. El director los entrega en OBJETOS CLAVE.'
+        : 'Toca una forma para encenderla; tócala otra vez para volver a la normal.';
+    }
+  }
+  if(typeof pintarFichas === 'function' && $('#fichas')) pintarFichas();
+}
+function piezaPorId(id){
+  return S.tokens.find(t=>t.id===id) || todasLasPiezas().find(t=>t.id===id) || null;
+}
+document.addEventListener('click', async e=>{
+  const z = e.target.closest('[data-zarm]');
+  if(z && !z.disabled){ const t = piezaPorId(z.dataset.zarm); if(t) armarZ(t); return; }
+  const b = e.target.closest('[data-forma]');
+  if(b && !b.disabled && b.dataset.tk){
+    const t = piezaPorId(b.dataset.tk); if(!t) return;
+    const sel = document.querySelector(`[data-tera="${t.id}"]`);
+    await alternarForma(t, b.dataset.forma, sel ? sel.value : null);
+    if(b.dataset.forma !== 'tera' && !t.forma) restaurarImagen(t);
+    pintarBotonesForma();
+  }
+});
+document.addEventListener('change', async e=>{
+  const s2 = e.target.closest('[data-tera]');
+  if(!s2) return;
+  const t = piezaPorId(s2.dataset.tera);
+  if(t && t.forma && t.forma.modo === 'tera'){
+    t.forma.tipo = s2.value; t.forma.color = COLTIPO[s2.value] || '#5ED3C6';
+    pintar(); enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
+  }
 });
 
 /* ---------- desde el orden de combate ---------- */
@@ -4467,7 +4969,9 @@ $('#fichas').addEventListener('click', e=>{
   const [idFicha, i] = b.dataset.mov.split('|');
   const f = S.fichas.find(x=>x.id===idFicha); if(!f) return;
   const t = S.tokens.find(x=>x.id===f.tokenId); if(!t) return;
-  anunciarMovimiento(t, movsDe(t)[+i]);
+  const mv = movsDe(t)[+i];
+  if(zArmado === t.id) dispararZ(t, mv);
+  else anunciarMovimiento(t, mv);
 });
 
 /* ===================== CONFIRMACIÓN PROPIA ===================== */
