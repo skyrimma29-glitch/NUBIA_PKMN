@@ -645,6 +645,13 @@ html[data-tema="oscuro"] .jugpk button.sacar{border-color:#6FD6A0;color:#6FD6A0}
 html[data-tema="oscuro"] .npc-eq button:hover,
 html[data-tema="oscuro"] .jugpk button.sacar:hover{background:#6FD6A0;color:#0B2340}
 
+/* De quién es el Pokémon, debajo de su nombre */
+.tk .due{position:absolute;left:50%;top:calc(100% + 15px);transform:translateX(-50%);
+  font-family:'Alegreya Sans',sans-serif;font-size:9px;line-height:1;white-space:nowrap;
+  background:rgba(16,65,134,.82);color:#DCE8F4;padding:2px 5px;border-radius:4px;
+  pointer-events:none;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+html[data-tema="oscuro"] .tk .due{background:rgba(0,0,0,.6)}
+
 /* ------------- formas de combate -------------
    Cada forma se nota de lejos sin tapar la ilustración. */
 @keyframes latirMega{0%,100%{box-shadow:0 0 0 3px #C06BD8,0 0 14px 4px rgba(192,107,216,.55)}
@@ -971,7 +978,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v9 · formas</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v10 · entrenador</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1826,7 +1833,7 @@ function dibujarTokens(){
   // solo desplaza la que ya está en pantalla. Adiós al parpadeo.
   const firma = visibles.map(t=>[t.id, t.color, t.img, t.nivel, t.nombre,
     (t.cond||[]).join(''), (t.objeto&&t.objeto.img)||'', sel===t.id,
-    t.forma ? t.forma.modo+(t.forma.color||'') : '',
+    entrenadorDe(t)||'', t.forma ? t.forma.modo+(t.forma.color||'') : '',
     (t.zDestello && Date.now()<t.zDestello.hasta) ? t.zDestello.color : '',
     zArmado===t.id, soyDM||t.dueno===yo].join('~')).join('|');
 
@@ -1850,6 +1857,8 @@ function dibujarTokens(){
         ${t.nivel?`<span class="lv">${t.nivel}</span>`:''}
         ${t.objeto&&t.objeto.img?`<span class="objeq" title="${esc(t.objeto.nombre)}"><img src="${t.objeto.img}" alt=""></span>`:''}
         <span class="nm">${esc(t.nombre)}</span>
+        ${(()=>{ const due = entrenadorDe(t);
+          return (due && t.especie) ? `<span class="due">${esc(due)}</span>` : ''; })()}
       </div>`;
     }).join('');
     cacheTokens = firma;
@@ -2112,12 +2121,35 @@ $('#capaTokens').addEventListener('dblclick', e=>{
 
 /* ===================== DIÁLOGO DE FICHA ===================== */
 let editando=null;
+/* Traduce lo elegido en el desplegable: un jugador va a dueno, un
+   entrenador del director va a npc + entrenador, y vacío lo deja salvaje. */
+function asignarDueno(t, valor){
+  if(valor && valor.startsWith('npc:')){
+    const n = (S.npcs||[]).find(v=>v.id === valor.slice(4));
+    t.dueno = '';
+    if(n){ t.npc = n.id; t.npcPk = t.npcPk || t.id; t.entrenador = n.nombre; }
+  } else {
+    t.dueno = valor || '';
+    // tanto al pasarlo a un jugador como al dejarlo salvaje, deja de ser de un NPC
+    delete t.npc; delete t.npcPk; delete t.entrenador;
+  }
+  const f = S.fichas.find(x=>x.tokenId === t.id);
+  if(f) f.dueno = t.dueno;
+}
+
 function listaDuenos(){
   // Solo cuentas reales: quien está conectado y quien firma una ficha de entrenador.
   const deFichas = S.fichas.filter(f=>!f.especie).map(f=>f.jugador||f.dueno).filter(Boolean);
   const nombres=[...new Set([...presentes, ...deFichas, yo].filter(Boolean))];
-  const html = '<option value="">Del director / nadie</option>' +
-    nombres.map(n=>`<option>${esc(n)}</option>`).join('');
+  let html = '<option value="">Salvaje / de nadie</option>';
+  if(nombres.length)
+    html += `<optgroup label="JUGADORES">${nombres.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`;
+  // Los entrenadores del director van aparte, con su propio valor, para no
+  // confundirlos con cuentas reales: un NPC no tiene equipo ni Pokédex.
+  const npcs = (S.npcs||[]).filter(n=>n && n.nombre);
+  if(npcs.length && soyDM)
+    html += `<optgroup label="ENTRENADORES DEL DIRECTOR">${npcs.map(n=>
+      `<option value="npc:${esc(n.id)}">${esc(n.nombre)}</option>`).join('')}</optgroup>`;
   $('#dDueno').innerHTML=html; $('#pkDueno').innerHTML=html;
 }
 function abrirDlg(t){
@@ -2143,6 +2175,11 @@ function abrirDlg(t){
   objetoTmp = t.objeto ? Object.assign({}, t.objeto) : null;
   if($('#dObj')) $('#dObj').value = objetoTmp ? objetoTmp.nombre : '';
   pintarObjetoPrev(objetoTmp);
+  if($('#dDueno')){
+    const npcId = (!t.dueno && t.npc && t.npcPk) ? t.npc : null;
+    $('#dDueno').value = npcId ? ('npc:'+npcId) : (t.dueno || '');
+    if($('#dDueno').selectedIndex < 0) $('#dDueno').value = '';
+  }
   montarMovimientos(t);
   sondearFormas(t);
   pintarBotonesForma();
@@ -2198,7 +2235,7 @@ $('#dOk').onclick=()=>{
     return;
   }
   t.nombre=$('#dNom').value.trim()||t.nombre;
-  if(soyDM) t.dueno=$('#dDueno').value;
+  if(soyDM) asignarDueno(t, $('#dDueno').value);
   t.nivel=+$('#dNivel').value||0; t.color=$('#dColor').value;
   t.atk=+$('#dAtk').value||0; t.dmg=$('#dDmg').value.trim();
   t.objeto = objetoTmp;
@@ -3706,6 +3743,7 @@ function fichaDe(t){ return S.fichas.find(f=>f.tokenId === t.id); }
    estados, posición) se respeta. */
 function propagarNpc(n){
   let tocadas = 0;
+  todasLasPiezas().filter(t=>t.npc === n.id && t.npcPk).forEach(t=>{ t.entrenador = n.nombre; });
   todasLasPiezas().filter(t=>t.npc === n.id && !t.npcPk).forEach(t=>{
     t.nombre = n.nombre; t.nivel = n.nivel; t.img = n.img || '';
     t.color = n.color || t.color; t.especie = n.especie || '';
@@ -3946,7 +3984,8 @@ function sacarPokemonNpc(idNpc, i, x, y){
   const n = (S.npcs||[]).find(v=>v.id===idNpc); if(!n) return;
   const pk = (n.equipo||[])[i]; if(!pk) return;
   const ps = Math.round((pk.nivel||1)*4.5);
-  const t = { id:id8(), npc:n.id, npcPk:pk.id, nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
+  const t = { id:id8(), npc:n.id, npcPk:pk.id, entrenador:n.nombre,
+              nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
               nivel:pk.nivel, img:pk.img, color:pk.color||'#3566AB', dueno:'',
               objeto: pk.objeto || null, movs: pk.movs || [],
               x: x!==undefined?x:Math.min(5,W()-1), y: y!==undefined?y:Math.min(5,H()-1) };
@@ -4715,7 +4754,7 @@ async function alternarForma(t, modo, tipoTera){
   if(actual && actual.modo === modo){
     if(actual.imgBase !== undefined) t.img = actual.imgBase;
     t.forma = null;
-    anotar(`<b>${esc(t.nombre)}</b> vuelve a su forma normal`);
+    anotar(`${conEntrenador(t)} vuelve a su forma normal`);
     pintar(); guardarFormaEnPokemon(t); enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
     return;
   }
@@ -4723,10 +4762,10 @@ async function alternarForma(t, modo, tipoTera){
   if(modo === 'tera'){
     const tipo = tipoTera || (t.tipos||'normal').split('/')[0].trim().toLowerCase() || 'normal';
     t.forma = { modo:'tera', tipo, color: COLTIPO[tipo] || '#5ED3C6' };
-    anotar(`<b>${esc(t.nombre)}</b> teracristaliza · tipo <b>${esc(NOMTIPO[tipo]||tipo)}</b>`);
+    anotar(`${conEntrenador(t)} teracristaliza · tipo <b>${esc(NOMTIPO[tipo]||tipo)}</b>`);
   } else if(modo === 'dinamax'){
     t.forma = { modo:'dinamax' };
-    anotar(`<b>${esc(t.nombre)}</b> usa <b>Dinamax</b>`);
+    anotar(`${conEntrenador(t)} usa <b>Dinamax</b>`);
   } else {
     // mega y gigantamax cambian la ilustración
     const f = await spriteForma(t.especie, modo);
@@ -4774,8 +4813,8 @@ function armarZ(t){
   if(!tieneLlave('z')){ anotar('Hace falta el Anillo Z.', false); return; }
   zArmado = (zArmado === t.id) ? null : t.id;
   anotar(zArmado
-    ? `<b>${esc(t.nombre)}</b> prepara el poder Z. Su próximo movimiento será Z.`
-    : `<b>${esc(t.nombre)}</b> guarda el poder Z.`, false);
+    ? `${conEntrenador(t)} prepara el poder Z. Su próximo movimiento será Z.`
+    : `${conEntrenador(t)} guarda el poder Z.`, false);
   pintarBotonesForma(); pintar();
 }
 /* El destello dura unos segundos y luego la pieza vuelve a su aspecto. */
@@ -4783,7 +4822,7 @@ async function dispararZ(t, movimiento){
   const tipo = await tipoDeMovimiento(movimiento);
   t.zDestello = { tipo, color: COLTIPO[tipo] || '#E8A33D', hasta: Date.now() + 5000 };
   zArmado = null;
-  anotar(`<b>${esc(t.nombre)}</b> desata el <b>Movimiento Z</b> de tipo `
+  anotar(`${conEntrenador(t)} desata el <b>Movimiento Z</b> de tipo `
        + `<b>${esc(NOMTIPO[tipo]||tipo)}</b> con ${esc(movimiento)}`);
   pintar(); pintarBotonesForma();
   enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
@@ -4841,13 +4880,28 @@ async function nombreEsMov(nombre){
 function movsDe(t){
   return (t && Array.isArray(t.movs)) ? t.movs.slice(0,4) : [];
 }
-/* Quién lo lanza: el entrenador dueño, o salvaje si no tiene. */
+/* De quién es esta pieza. Puede ser de un jugador, de un entrenador del
+   director (un NPC), o de nadie, que es cuando se considera salvaje. */
+function entrenadorDe(t){
+  if(!t) return null;
+  if(t.dueno) return t.dueno;
+  if(t.entrenador) return t.entrenador;        // quedó grabado al sacarlo
+  if(t.npc){                                    // y si no, se busca el NPC
+    const n = (S.npcs||[]).find(v=>v.id === t.npc);
+    if(n && t.npcPk) return n.nombre;
+  }
+  return null;
+}
+/* «El Manectric de Yamila» o «El Zubat salvaje». */
+function conEntrenador(t){
+  const quien = entrenadorDe(t);
+  return quien
+    ? `El <b>${esc(t.nombre)}</b> de <b>${esc(quien)}</b>`
+    : `El <b>${esc(t.nombre)}</b> salvaje`;
+}
 function anunciarMovimiento(t, mov){
   if(!mov) return;
-  const quien = t.dueno
-    ? `El <b>${esc(t.nombre)}</b> de <b>${esc(t.dueno)}</b>`
-    : `El <b>${esc(t.nombre)}</b> salvaje`;
-  anotar(`${quien} ha usado <b>${esc(mov)}</b>`);
+  anotar(`${conEntrenador(t)} ha usado <b>${esc(mov)}</b>`);
 }
 
 /* ---------- dentro del editor de ficha ---------- */
