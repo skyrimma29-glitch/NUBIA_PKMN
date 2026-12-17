@@ -173,14 +173,27 @@ body.escaneando #tablero::after{content:'ESCÁNER DE POKÉDEX ACTIVO · TOCA UN 
 .herr button.on{background:var(--fucsia);color:#fff}
 
 /* ------------- condiciones ------------- */
-.tk .cnd{position:absolute;top:-8px;left:-7px;display:flex;gap:1px;z-index:3}
-.tk .cnd i{width:8px;height:8px;border:2px solid var(--tinta);display:block}
+.tk .cnd{position:absolute;top:-9px;left:-8px;display:flex;gap:2px;z-index:3}
+.tk .cnd i{width:16px;height:16px;border:2px solid var(--tinta);display:flex;
+  align-items:center;justify-content:center;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tk .cnd i svg{display:block}
+/* fila de estados en la tarjeta del orden de combate */
+.cnd2{display:flex;gap:3px;flex-wrap:wrap;margin:3px 0 1px}
+.cnd2 span{display:inline-flex;align-items:center;gap:3px;padding:1px 5px 1px 3px;border-radius:4px;
+  font-family:'Silkscreen',monospace;font-size:8px;border:2px solid;
+  background:var(--arena-hueso);color:var(--txt)}
+.cnd2 span b{display:inline-flex;align-items:center}
+.cnd2 span svg{display:block}
+/* icono junto a cada casilla del editor */
+.cbox label b{display:inline-flex;align-items:center;justify-content:center}
+.cbox label b svg{display:block}
 .cbox{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
 .cbox label{display:flex;align-items:center;gap:6px;font-family:'Alegreya Sans',sans-serif;
   font-size:12px;color:var(--titulo);background:var(--arena-hueso);border:2px solid var(--tinta);padding:5px 7px;cursor:pointer;margin:0}
 .cbox label:hover{background:var(--arena)}
 .cbox input{width:auto;margin:0}
-.cbox b{width:10px;height:10px;border:1px solid var(--tinta);display:block;flex:0 0 auto}
+.cbox b{width:16px;height:16px;border:1px solid var(--tinta);display:inline-flex;
+  align-items:center;justify-content:center;border-radius:3px;flex:0 0 auto}
 .dlgtiros{display:flex;gap:6px;flex-wrap:wrap;background:var(--arena-hueso);border:2px solid var(--tinta);padding:8px;margin-bottom:10px}
 .dlgtiros button{font-size:9px;padding:8px 9px;border:2px solid var(--tinta);background:var(--arena-hueso);color:var(--titulo)}
 .dlgtiros button:hover{background:var(--arena)}
@@ -1012,7 +1025,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v12 · gimmicks</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v13 · estados</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1908,7 +1921,9 @@ function dibujarTokens(){
         ${zOn?'<span class="marcaZ">Z</span>':''}
         ${(zArmado===t.id && !zOn)?'<span class="zlisto">Z</span>':''}
         <span class="rd">${t.img?`<img src="${t.img}" alt="">`:esc(ini)}</span>
-        ${cond.length?`<span class="cnd">${cond.map(c=>`<i style="background:${COLCOND[c]||'#fff'}" title="${c}"></i>`).join('')}</span>`:''}
+        ${cond.length?`<span class="cnd">${cond.map(c=>
+          `<i style="background:${COLCOND[c]||'#fff'};color:${tintaSobre(COLCOND[c]||'#fff')}"
+             title="${esc(NOMCOND[c]||c)}">${svgCond(c,11)}</i>`).join('')}</span>`:''}
         ${t.nivel?`<span class="lv">${t.nivel}</span>`:''}
         ${t.objeto&&t.objeto.img?`<span class="objeq" title="${esc(t.objeto.nombre)}"><img src="${t.objeto.img}" alt=""></span>`:''}
         <span class="nm">${esc(t.nombre)}</span>
@@ -1966,6 +1981,14 @@ function dibujarFichas(){
       <div class="pvtxt">${f.pv} / ${f.pvMax} PS</div>`
       :`<div class="pvtxt" style="color:${pct<=25?'var(--fucsia)':pct<=55?'var(--oro)':'var(--selva)'}">${
           pct<=0?'fuera de combate':pct<=25?'muy malherido':pct<=55?'herido':'en pie'}</div>`}
+      ${(()=>{ const tk=S.tokens.find(x=>x.id===f.tokenId);
+        const cnd = (tk && tk.cond) || [];
+        if(!cnd.length) return '';
+        return `<div class="cnd2">${cnd.map(c=>
+          `<span style="border-color:${COLCOND[c]||'#fff'}" title="${esc(NOMCOND[c]||c)}">`
+          + `<b style="color:${COLCOND[c]||'#fff'}">${svgCond(c,10)}</b>`
+          + `${esc((NOMCOND[c]||c).toUpperCase())}</span>`).join('')}</div>`;
+      })()}
       ${(()=>{ const tk=S.tokens.find(x=>x.id===f.tokenId);
         const mv=movsDe(tk);
         if(tk && tk.forma){ /* la etiqueta se añade abajo */ }
@@ -2221,7 +2244,8 @@ function abrirDlg(t){
   $('#dAtk').value=t.atk||0; $('#dDmg').value=t.dmg||'';
   const cond=t.cond||[];
   $('#dCond').innerHTML = CONDICIONES.map(([k,n,c])=>
-    `<label><input type="checkbox" data-c="${k}" ${cond.includes(k)?'checked':''}><b style="background:${c}"></b>${n}</label>`).join('');
+    `<label><input type="checkbox" data-c="${k}" ${cond.includes(k)?'checked':''}>`
+    + `<b style="background:${c};color:${tintaSobre(c)}">${svgCond(k,10)}</b>${n}</label>`).join('');
   $('#dPv').value=f?f.pv:0; $('#dPvMax').value=f?f.pvMax:0; $('#dIni').value=f?f.ini:0;
   $('#dIni').dataset.tirada='';
   const pv=$('#dPrev');
@@ -4825,7 +4849,11 @@ function tintaSobre(hex){
     return c <= .03928 ? c/12.92 : ((c+.055)/1.055)**2.4;
   });
   const L = .2126*v[0] + .7152*v[1] + .0722*v[2];
-  return (L + .05) / .05 > 4.5 ? '#0B2340' : '#FFFFFF';
+  // Se queda la que más contraste da, no una por umbral: con los colores
+  // intermedios (dragón, confuso) ninguna de las dos llega sola a 4,5.
+  const conBlanco = 1.05 / (L + .05);
+  const conTinta  = (L + .05) / .0525;      // #0B2340 tiene luminancia ~0.0025
+  return conTinta >= conBlanco ? '#0B2340' : '#FFFFFF';
 }
 const NOMTIPO = {
   normal:'Normal', fire:'Fuego', water:'Agua', grass:'Planta', electric:'Eléctrico',
@@ -4888,6 +4916,26 @@ async function sondearFormas(t){
 function formaDe(t){ return (t && t.forma) || null; }
 
 /* Enciende o apaga una forma. Tera pide el tipo; las demás no. */
+
+/* Dinamax y Gigamax doblan los PS mientras duran, como en los juegos. Se
+   guarda el máximo anterior para devolverlo tal cual al terminar, y los PS
+   actuales se escalan en proporción para no regalar ni quitar vida. */
+function aplicarPvGimmick(t, modo, encender){
+  const cfg = GIMMICK[modo]; if(!cfg || !cfg.pvMultiplicador) return;
+  const fi = S.fichas.find(x => x.tokenId === t.id); if(!fi || !fi.pvMax) return;
+  if(encender){
+    if(t.forma) t.forma.pvMaxAntes = fi.pvMax;
+    const prop = fi.pv / fi.pvMax;
+    fi.pvMax = Math.round(fi.pvMax * cfg.pvMultiplicador);
+    fi.pv = Math.max(1, Math.round(fi.pvMax * prop));
+  } else {
+    const antes = t.forma && t.forma.pvMaxAntes;
+    if(!antes) return;
+    const prop = fi.pvMax ? fi.pv / fi.pvMax : 1;
+    fi.pvMax = antes;
+    fi.pv = Math.max(1, Math.min(antes, Math.round(antes * prop)));
+  }
+}
 async function alternarForma(t, modo, tipoTera){
   if(!t) return;
   if(!tieneLlave(modo)){
@@ -4896,6 +4944,7 @@ async function alternarForma(t, modo, tipoTera){
   const actual = formaDe(t);
   if(actual && actual.modo === modo){
     if(actual.imgBase !== undefined) t.img = actual.imgBase;
+    aplicarPvGimmick(t, modo, false);
     t.forma = null;
     anotar(`${conEntrenador(t)} vuelve a su forma normal`);
     pintar(); guardarFormaEnPokemon(t); enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
@@ -4908,7 +4957,10 @@ async function alternarForma(t, modo, tipoTera){
     anotar(`${conEntrenador(t)} teracristaliza · tipo <b>${esc(NOMTIPO[tipo]||tipo)}</b>`);
   } else if(modo === 'dinamax'){
     t.forma = { modo:'dinamax' };
-    anotar(`${conEntrenador(t)} usa <b>Dinamax</b> · sus ataques pasan a Maximus`);
+    aplicarPvGimmick(t, 'dinamax', true);
+    const fiD = S.fichas.find(x=>x.tokenId===t.id);
+    anotar(`${conEntrenador(t)} usa <b>Dinamax</b> · ataques Maximus`
+      + (fiD && fiD.pvMax ? ` · PS a <b>${fiD.pv}/${fiD.pvMax}</b>` : ''));
   } else {
     // mega y gigantamax cambian la ilustración
     const f = await spriteForma(t.especie, modo);
@@ -4921,7 +4973,11 @@ async function alternarForma(t, modo, tipoTera){
     const imgForma = urlShiny(f.img || '', !!t.shiny);
     t.forma = { modo, img:imgForma, imgBase:t.img, tipos:f.tipos };
     if(imgForma) t.img = imgForma;
-    anotar(`<b>${esc(t.nombre)}</b> usa <b>${FORMAS[modo].etiqueta}</b>`);
+    aplicarPvGimmick(t, modo, true);
+    const fiM = S.fichas.find(x=>x.tokenId===t.id);
+    anotar(`${conEntrenador(t)} usa <b>${FORMAS[modo].etiqueta}</b>`
+      + (GIMMICK[modo] && GIMMICK[modo].pvMultiplicador && fiM && fiM.pvMax
+          ? ` · PS a <b>${fiM.pv}/${fiM.pvMax}</b>` : ''));
   }
   pintar(); guardarFormaEnPokemon(t);
   enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
@@ -4976,6 +5032,8 @@ async function dispararZ(t, movimiento){
       + ` partiendo de ${esc(movimiento)}`
     : `${conEntrenador(t)} desata el <b>Movimiento Z</b> de tipo `
       + `<b>${esc(NOMTIPO[tipo]||tipo)}</b> con ${esc(movimiento)}`);
+  // y se tira, con los dados que le corresponden al Z
+  await anunciarMovimiento(t, movimiento, {z:true});
   pintar(); pintarBotonesForma();
   enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
   setTimeout(()=>{
@@ -5150,7 +5208,7 @@ function escalonP5E(nv){
 }
 
 /* Calcula ataque, CD y daño de un movimiento para una pieza concreta. */
-function calcularP5E(t, nombreMov){
+function calcularP5E(t, nombreMov, opciones){
   if(!P5E || !P5E.hay) return null;
   const idM = movP5E(nombreMov); if(!idM) return null;
   const m = P5E.mov[idM];
@@ -5171,8 +5229,16 @@ function calcularP5E(t, nombreMov){
               descripcion:(m.d || []).join(' '), categorias:m.c || [],
               caracteristica:car, modificador:mod, competencia:pb, nivel };
 
-  if(m.at) r.ataque = { alcance:m.at, bono: pb + mod + (+t.atk || 0) };
-  if(m.sv) r.salvacion = { caracteristica:m.sv, cd: 8 + pb + mod };
+  /* Los gimmicks activos. El Z no es una forma: se pasa aparte. */
+  const g = [];
+  const fmA = t.forma && GIMMICK[t.forma.modo] ? t.forma.modo : null;
+  if(fmA) g.push(GIMMICK[fmA]);
+  if(opciones && opciones.z) g.push(GIMMICK.z);
+  r.gimmicks = g.map(x=>x.nota);
+  const sum = k => g.reduce((a2,x)=>a2 + (x[k]||0), 0);
+
+  if(m.at) r.ataque = { alcance:m.at, bono: pb + mod + (+t.atk || 0) + sum('ataque') };
+  if(m.sv) r.salvacion = { caracteristica:m.sv, cd: 8 + pb + mod + sum('cd') };
 
   if(m.dm){
     // El tipo tera sustituye a los propios para el STAB, igual que en las reglas.
@@ -5186,8 +5252,19 @@ function calcularP5E(t, nombreMov){
     else if(code === 'MOVE + STAB') bono += mod + pb;
     else if(/^\d+$/.test(code)) bono += parseInt(code, 10);
     else { const g = code.match(/MOVE(\s*\+\s*(\d+))?/i); if(g) bono += mod + parseInt(g[2] || '0', 10); }
-    r.dano = { dados: m.dm.k[String(escalonP5E(nivel))] || m.dm.k['1'],
-               bono, stab: hayStab, tipo: m.dm.ty || [] };
+    // El teracristal duplica el STAB cuando el teratipo es uno de los propios,
+    // que es justo lo que hace en los videojuegos.
+    if(hayStab && g.some(x=>x.stabDoble)){
+      const propios = String(t.tipos||'').split('/').map(x=>slugObjeto(x)).filter(Boolean);
+      if(t.forma && t.forma.tipo && propios.includes(t.forma.tipo)) bono += pb;
+    }
+    bono += sum('dano');
+
+    let dados = m.dm.k[String(subirEscalon(nivel, sum('escalon')))] || m.dm.k['1'];
+    dados = masDados(dados, sum('dadosExtra'));
+    if(g.some(x=>x.dadosDobles)) dados = doblarDados(dados);
+
+    r.dano = { dados, bono, stab: hayStab, tipo: m.dm.ty || [] };
     /* Teraexplosión es el único movimiento al que el teracristal cambia las
        reglas: su daño pasa a ser del teratipo, y entonces sí recibe STAB. */
     if(idM === 'tera-blast' && t.forma && t.forma.modo === 'tera' && t.forma.tipo){
@@ -5199,10 +5276,10 @@ function calcularP5E(t, nombreMov){
   return r;
 }
 
-async function anunciarMovimiento(t, mov){
+async function anunciarMovimiento(t, mov, opciones){
   if(!mov) return;
   await cargarP5E();
-  const c = calcularP5E(t, mov);
+  const c = calcularP5E(t, mov, opciones);
   if(!c){                                   // sin datos o movimiento desconocido
     anotar(`${conEntrenador(t)} ha usado <b>${esc(mov)}</b>`);
     return;
@@ -5254,6 +5331,8 @@ async function anunciarMovimiento(t, mov){
       desc = desc.split(base).join(c.dano.dados);
   }
   filas.push(`<div class="desc">${esc(desc)}</div>`);
+  if(c.gimmicks && c.gimmicks.length)
+    filas.push(`<div class="dados">con ${c.gimmicks.map(x=>`<b>${esc(x)}</b>`).join(' + ')}</div>`);
   filas.push(`<div class="dados">${esc(c.caracteristica ? (CARACS.find(x=>x[0]===c.caracteristica)||[,'?'])[1] : 'sin característica')}`
     + ` ${signo(c.modificador)} · competencia ${signo(c.competencia)} · nivel ${c.nivel} · PP ${c.pp} · ${esc(c.alcance)}</div>`);
 
@@ -5273,6 +5352,69 @@ async function ponerStatsBase(pk){
   return pk;
 }
 
+
+
+/* ---------- iconos de los estados alterados ----------
+   SVG en línea, sin dependencias ni imágenes externas. Cada uno se dibuja
+   en blanco sobre el color del estado, así que se lee a cualquier tamaño. */
+const ICOCOND = {
+  env:'<path d="M8 1.5 3 6v4.5L8 14.5 13 10.5V6Z" opacity=".25"/><circle cx="8" cy="6.4" r="1.5"/>'
+     +'<path d="M6 9h4l-2 4.5Z"/>',                                   // gota de veneno
+  que:'<path d="M8 1.5c2.2 2.4 3.4 4.2 3.4 6A3.4 3.4 0 0 1 8 14.5 3.4 3.4 0 0 1 4.6 7.5c0-1.8 1.2-3.6 3.4-6Z"/>'
+     +'<path d="M8 11.8a1.7 1.7 0 0 0 1.7-1.8c0-.9-.6-1.8-1.7-3-1.1 1.2-1.7 2.1-1.7 3A1.7 1.7 0 0 0 8 11.8Z" opacity=".35"/>',  // llama
+  par:'<path d="M9.2 1.5 4 8.6h2.9L6.2 14.5 12 7.1H9Z"/>',            // rayo
+  dor:'<path d="M3.2 3.4h4.2v1.3L4.9 8.1h2.6v1.4H3.2V8.2l2.5-3.4H3.2Z"/>'
+     +'<path d="M8.9 7.1h3.9v1.2l-2.3 3h2.3v1.2H8.9v-1.2l2.3-3H8.9Z"/>',  // ZZ
+  con:'<path d="M7.3 1.6h1.4v12.8H7.3Z"/><path d="M1.9 4.6l.7-1.2 10.8 6.2-.7 1.2Z"/>'
+     +'<path d="M2.6 11.8 1.9 10.6 12.7 4.4l.7 1.2Z"/>',               // copo
+  cnf:'<path d="M5 2.4h1.5v4.3H5Z"/><path d="M9.5 2.4H11v4.3H9.5Z"/>'
+     +'<path d="M4.2 9.4c1.3 1 2.4 1.4 3.8 1.4s2.5-.4 3.8-1.4l.9 1.1c-1.6 1.3-3 1.8-4.7 1.8s-3.1-.5-4.7-1.8Z"/>',  // cara confusa
+  atr:'<path d="M2.4 2.4h11.2v1.4H2.4Z"/><path d="M2.4 12.2h11.2v1.4H2.4Z"/>'
+     +'<path d="M4.3 3.8h1.4v8.4H4.3Z"/><path d="M7.3 3.8h1.4v8.4H7.3Z"/><path d="M10.3 3.8h1.4v8.4h-1.4Z"/>',  // barrotes
+  der:'<path d="M2 11.4h12v1.6H2Z"/><circle cx="4.6" cy="8.4" r="1.7"/>'
+     +'<path d="M6.6 9.6 12.4 7l.6 1.5-5.8 2.6Z"/>'                   // caído
+};
+function svgCond(clave, px){
+  const d = ICOCOND[clave]; if(!d) return '';
+  return `<svg viewBox="0 0 16 16" width="${px}" height="${px}" fill="currentColor"
+    aria-hidden="true" focusable="false">${d}</svg>`;
+}
+const NOMCOND = Object.fromEntries(CONDICIONES.map(c=>[c[0], c[1]]));
+/* ---------- qué hace cada gimmick al daño ----------
+   Poké 5e no define esto: solo dice que Teraexplosión cambia de tipo al
+   teracristalizar. Lo demás son reglas de la casa, calcadas de lo que hacen
+   los gimmicks en los videojuegos y traducidas al sistema de escalones de
+   dados de Poké 5e. Todo se toca desde aquí.
+
+   «escalon:1» = sube un peldaño en la tabla de dados del propio movimiento,
+   así que a nivel 8 pega con los dados de nivel 10. Se queda topado en el
+   último peldaño, que es el de nivel 17.  */
+const GIMMICK = {
+  mega:    { escalon:0, dadosExtra:0, dano:+2, ataque:+1, cd:+1, stabDoble:false,
+             nota:'Megaevolución' },
+  dinamax: { escalon:1, dadosExtra:0, dano:0,  ataque:0,  cd:+1, stabDoble:false,
+             pvMultiplicador:2, nota:'Dinamax' },
+  gmax:    { escalon:1, dadosExtra:1, dano:0,  ataque:0,  cd:+1, stabDoble:false,
+             pvMultiplicador:2, nota:'Gigamax' },
+  tera:    { escalon:0, dadosExtra:0, dano:0,  ataque:0,  cd:0,  stabDoble:true,
+             nota:'Teracristal' },
+  z:       { dadosDobles:true, dano:0, ataque:0, cd:0, nota:'Movimiento Z' }
+};
+/* El peldaño siguiente de la tabla de dados de un movimiento. */
+function subirEscalon(nivel, pasos){
+  const i = ESCALONES.findIndex(v => v === escalonP5E(nivel));
+  return ESCALONES[Math.min(ESCALONES.length - 1, i + (pasos||0))];
+}
+/* «3d10» con n dados más -> «4d10» */
+function masDados(dados, extra){
+  if(!extra) return dados;
+  const m = String(dados||'').match(/^(\d+)d(\d+)$/);
+  return m ? (Number(m[1]) + extra) + 'd' + m[2] : dados;
+}
+function doblarDados(dados){
+  const m = String(dados||'').match(/^(\d+)d(\d+)$/);
+  return m ? (Number(m[1]) * 2) + 'd' + m[2] : dados;
+}
 /* ---------- nombres de los gimmicks ----------
    Los nombres en español son los oficiales, tomados de PokéAPI.
    Gigamax usa los mismos Maximus: los movimientos G-Max exclusivos de cada
