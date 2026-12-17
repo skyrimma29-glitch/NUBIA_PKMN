@@ -547,6 +547,27 @@ body.herr-abierta #cajonHerr{display:flex;transform:none}
 /* ------------- movimientos ------------- */
 .movs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .movs input{width:100%}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
+.stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stats label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-3);margin:0}
+.stats input{width:100%;text-align:center;padding:4px 2px;font-size:12px}
+.stats i{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);font-style:normal}
+.statnota{font-family:'Alegreya Sans',sans-serif;font-size:10px;color:var(--txt-3);margin:0 0 5px}
+.shinyrow{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;flex-wrap:wrap}
+.shinyrow label{display:flex;align-items:center;gap:5px;font-family:'Silkscreen',monospace;
+  font-size:9px;color:var(--titulo);margin:0;cursor:pointer}
+.shinyrow span{font-family:'Alegreya Sans',sans-serif;font-size:10px;color:var(--txt-3)}
+.p5e{display:grid;gap:3px}
+.p5e .tit{font-family:'Silkscreen',monospace;font-size:10px}
+.p5e .chip{display:inline-block;padding:1px 5px;border-radius:3px;font-family:'Silkscreen',monospace;
+  font-size:8px;vertical-align:middle}
+.p5e .ln{font-family:'Alegreya Sans',sans-serif;font-size:11px}
+.p5e .ln b{font-family:'Silkscreen',monospace;font-size:10px}
+.p5e .dados{color:var(--txt-2);font-size:10px}
+.p5e .desc{font-family:'Alegreya Sans',sans-serif;font-size:10px;color:var(--txt-2);
+  border-left:2px solid var(--borde);padding-left:6px;margin-top:2px}
+.p5e .cr{color:#1F6B41;font-weight:bold} .p5e .pf{color:#A8323F;font-weight:bold}
+html[data-tema="oscuro"] .p5e .cr{color:#6FD6A0} html[data-tema="oscuro"] .p5e .pf{color:#F09AA4}
 .movbt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .movbt button{font-family:'Silkscreen',monospace;font-size:9px;padding:9px 6px;
   border:2px solid var(--tinta);background:var(--arena-hueso);color:var(--titulo);
@@ -926,6 +947,12 @@ header h1 span,header .eyeb{color:var(--oro)}
 
 /* ---- últimos ajustes de contraste en modo oscuro ---- */
 html[data-tema="oscuro"]{ --fucsia:#4E90E0; --mar:#8FC2EA; }
+/* Las cabeceras de diálogo llevan texto blanco; en oscuro el azul claro
+   se quedaba en 3.3:1, así que se oscurece sólo ahí. */
+html[data-tema="oscuro"] .tk .lv,
+html[data-tema="oscuro"] .slot .lv{background:#1E3A5F;color:#fff}
+html[data-tema="oscuro"] .confcaja .cab,
+html[data-tema="oscuro"] dialog .cab{background:#1E3A5F;color:#fff}
 html[data-tema="oscuro"] .bt.on,
 html[data-tema="oscuro"] .bt[aria-pressed="true"]{background:var(--p-claro);color:#0B2340;border-color:var(--p-claro)}
 html[data-tema="oscuro"] .bt.rosa{background:var(--p-claro);border-color:var(--p-claro);color:#0B2340}
@@ -978,7 +1005,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v10 · entrenador</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v11 · poké 5e</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1447,6 +1474,10 @@ footer code,footer b{color:#fff}
       <input id="dImgArch" type="file" accept="image/*">
       <button class="bt" id="dImgQuitar" style="font-size:9px">QUITAR</button>
     </div>
+    <div class="shinyrow" id="dShinyWrap" style="display:none">
+      <label><input type="checkbox" id="dShiny"> VARIOCOLOR · SHINY</label>
+      <span id="dShinyNota"></span>
+    </div>
     <div class="fila">
       <div style="flex:1"><label for="dNom">NOMBRE</label><input id="dNom"></div>
     </div>
@@ -1466,6 +1497,22 @@ footer code,footer b{color:#fff}
     <div class="fila">
       <div style="flex:1"><label for="dDmg">FÓRMULA DE DAÑO</label><input id="dDmg" placeholder="2d6+3"></div>
     </div>
+    <label>CARACTERÍSTICAS</label>
+    <p class="statnota" id="dStatsNota">Por defecto 10 en todo, que es modificador +0.</p>
+    <div class="stats" id="dStats">
+      <div><label for="dStr">FUE</label><input id="dStr" type="number" min="1" max="30"><i id="mStr">+0</i></div>
+      <div><label for="dDex">DES</label><input id="dDex" type="number" min="1" max="30"><i id="mDex">+0</i></div>
+      <div><label for="dCon">CON</label><input id="dCon" type="number" min="1" max="30"><i id="mCon">+0</i></div>
+      <div><label for="dInt">INT</label><input id="dInt" type="number" min="1" max="30"><i id="mInt">+0</i></div>
+      <div><label for="dWis">SAB</label><input id="dWis" type="number" min="1" max="30"><i id="mWis">+0</i></div>
+      <div><label for="dCha">CAR</label><input id="dCha" type="number" min="1" max="30"><i id="mCha">+0</i></div>
+    </div>
+    <div class="fila" id="dStatsBt">
+      <button class="bt" id="dStatsBase" style="font-size:9px;flex:1">TRAER LAS BASE DE POKÉ 5E</button>
+      <button class="bt" id="dStatsDiez" style="font-size:9px;flex:1">TODO A 10</button>
+    </div>
+
+    <div id="dObjWrap">
     <label for="dObj">OBJETO EQUIPADO</label>
     <div class="objrow">
       <div class="campo1"><input id="dObj" list="listaObj" placeholder="Leftovers" autocomplete="off"></div>
@@ -1473,6 +1520,7 @@ footer code,footer b{color:#fff}
       <button class="bt" id="dObjQuitar" style="font-size:9px">QUITAR</button>
     </div>
     <datalist id="listaObj"></datalist>
+    </div>
 
     <div id="dMovs" style="display:none">
       <label>MOVIMIENTOS</label>
@@ -1849,7 +1897,7 @@ function dibujarTokens(){
       const varsF = (fm && fm.modo==='tera' ? `;--tc:${fm.color||'#5ED3C6'}` : '')
                   + (zOn ? `;--zc:${t.zDestello.color}` : '');
       return `<div class="tk ${mio?'mio':''} ${t.especie?'pk':''} ${sel===t.id?'sel':''}${clasesF}" data-id="${t.id}"
-        style="width:${(1/w)*100}%;height:${(1/h)*100}%;background:${t.color}${anillo}${varsF}">
+        style="width:${(1/w)*100}%;height:${(1/h)*100}%;background:${t.color};color:${tintaSobre(t.color||'#3566AB')}${anillo}${varsF}">
         ${zOn?'<span class="marcaZ">Z</span>':''}
         ${(zArmado===t.id && !zOn)?'<span class="zlisto">Z</span>':''}
         <span class="rd">${t.img?`<img src="${t.img}" alt="">`:esc(ini)}</span>
@@ -2166,6 +2214,7 @@ function abrirDlg(t){
   $('#dIni').dataset.tirada='';
   const pv=$('#dPrev');
   pv.style.background = t.color || '#3566AB';
+  pv.style.color = tintaSobre(t.color || '#3566AB');
   pv.innerHTML = t.img ? `<img src="${t.img}" alt="">`
                        : esc((t.nombre||'?').slice(0,2).toUpperCase());
   const p=$('#dlgPrev');
@@ -2181,6 +2230,15 @@ function abrirDlg(t){
     if($('#dDueno').selectedIndex < 0) $('#dDueno').value = '';
   }
   montarMovimientos(t);
+  pintarStats(t);
+  ajustarObjetoYShiny(t);
+  if($('#dStatsNota')) $('#dStatsNota').textContent =
+    'Por defecto 10 en todo, que es modificador +0.';
+  cargarP5E().then(()=>{
+    if(P5E && !P5E.hay && $('#dStatsNota'))
+      $('#dStatsNota').textContent = 'No se encontró poke5e-datos.json, así que no habrá '
+        + 'tiradas automáticas. Sube el archivo junto al tablero y ábrelo por https, no por file://.';
+  });
   sondearFormas(t);
   pintarBotonesForma();
   if($('#dEquipoNpc')){
@@ -2202,7 +2260,9 @@ $('#dOk').onclick=()=>{
     n.dmg    = $('#dDmg').value.trim();
     n.pv     = +$('#dPv').value || n.pv;
     n.pvMax  = +$('#dPvMax').value || n.pvMax;
-    n.objeto = objetoTmp;
+    n.objeto = esFichaPokemon(t) ? objetoTmp : null;
+    n.stats  = leerStats();
+    n.shiny  = !!($('#dShiny') && $('#dShiny').checked);
     n.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
     propagarNpc(n);                 // lo que ya está en la mesa se pone al día
     $('#dlg').close(); pintarNpcs(); pintar(); enviar('estado', S);
@@ -2217,6 +2277,9 @@ $('#dOk').onclick=()=>{
     pk.atk    = +$('#dAtk').value || 0;
     pk.dmg    = $('#dDmg').value.trim();
     pk.objeto = objetoTmp;
+    pk.stats  = leerStats();
+    pk.shiny  = !!($('#dShiny') && $('#dShiny').checked);
+    pk.img    = t.img || pk.img || '';
     pk.movs   = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
     propagarNpcPk(npc, pk);
     $('#dlg').close(); pintarNpcs(); pintar(); enviar('estado', S);
@@ -2228,6 +2291,9 @@ $('#dOk').onclick=()=>{
     pk.nivel=+$('#dNivel').value||pk.nivel;
     pk.color=$('#dColor').value;
     pk.objeto=objetoTmp;
+    pk.stats=leerStats();
+    pk.shiny=!!($('#dShiny') && $('#dShiny').checked);
+    pk.img=t.img||pk.img||'';
     pk.movs=[0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
     const i=e.eq.findIndex(x=>x&&x.id===pk.id);
     if(i>=0) e.eq[i]=pk; else { const j=e.caja.findIndex(x=>x&&x.id===pk.id); if(j>=0) e.caja[j]=pk; }
@@ -2238,7 +2304,9 @@ $('#dOk').onclick=()=>{
   if(soyDM) asignarDueno(t, $('#dDueno').value);
   t.nivel=+$('#dNivel').value||0; t.color=$('#dColor').value;
   t.atk=+$('#dAtk').value||0; t.dmg=$('#dDmg').value.trim();
-  t.objeto = objetoTmp;
+  t.objeto = esFichaPokemon(t) ? objetoTmp : null;   // sólo los Pokémon llevan objeto
+  t.stats  = leerStats();
+  t.shiny  = !!($('#dShiny') && $('#dShiny').checked);
   if(t.especie) t.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
   const pkEq = (equipoLeer(t.dueno||yo).eq.concat(equipoLeer(t.dueno||yo).caja))
     .find(x=>x && x.id===t.pk);
@@ -2269,6 +2337,10 @@ $('#dDel').onclick=()=>{
   soyDM ? enviar('estado',S) : enviar('quitarPieza',{tokenId:t.id});
 };
 $('#dCancel').onclick=()=>$('#dlg').close();
+
+/* Los datos de Poké 5e se piden en segundo plano al abrir, para que la
+   primera tirada no tenga que esperar a la descarga. */
+setTimeout(()=>{ cargarP5E(); }, 1200);
 
 /* ===================== POKÉAPI ===================== */
 let listaCargada=false;
@@ -3492,6 +3564,7 @@ function alEquipo(jugador, pk){
 }
 function pkDesdeToken(t){
   return { id:id8(), especie:t.especie||t.nombre, nombre:t.nombre, nivel:t.nivel||1,
+    stats:t.stats?Object.assign({},t.stats):undefined, shiny:!!t.shiny,
            img:t.img||'', tipos:t.tipos||'', color:t.color||'#3566AB' };
 }
 
@@ -3586,6 +3659,7 @@ $('#menuSlot').addEventListener('click', e=>{
   if(b.dataset.acc==='tablero'){
     if(S.tokens.some(t=>t.pk===pk.id)){ anotar(`<b>${esc(pk.nombre)}</b> ya está en el tablero`, false); return; }
     const t = { id:id8(), pk:pk.id, nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
+      stats:pk.stats?Object.assign({},pk.stats):undefined, shiny:!!pk.shiny,
                 nivel:pk.nivel, img:pk.img, color:pk.color, dueno:yo,
                 objeto:pk.objeto||null, movs:pk.movs||[],
                 x:Math.min(3,W()-1), y:Math.min(3,H()-1) };
@@ -3749,6 +3823,8 @@ function propagarNpc(n){
     t.color = n.color || t.color; t.especie = n.especie || '';
     t.tipos = n.tipos || ''; t.atk = n.atk || 0; t.dmg = n.dmg || '';
     t.objeto = n.objeto || null; t.movs = n.movs || [];
+    if(n.stats) t.stats = Object.assign({}, n.stats);
+    t.shiny = !!n.shiny;
     const f = fichaDe(t);
     if(f){
       f.nombre = n.nombre; f.img = n.img || ''; f.nivel = n.nivel;
@@ -3768,6 +3844,9 @@ function propagarNpcPk(n, pk){
     t.nombre = pk.nombre; t.nivel = pk.nivel; t.img = pk.img || '';
     t.color = pk.color || t.color; t.especie = pk.especie || '';
     t.objeto = pk.objeto || null; t.movs = pk.movs || [];
+    if(pk.stats) t.stats = Object.assign({}, pk.stats);
+    t.shiny = !!pk.shiny;
+    if(pk.img) t.img = pk.img;
     const f = fichaDe(t);
     if(f){
       f.nombre = pk.nombre; f.img = pk.img || ''; f.nivel = pk.nivel;
@@ -3988,6 +4067,7 @@ function sacarPokemonNpc(idNpc, i, x, y){
               nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
               nivel:pk.nivel, img:pk.img, color:pk.color||'#3566AB', dueno:'',
               objeto: pk.objeto || null, movs: pk.movs || [],
+              stats: pk.stats ? Object.assign({}, pk.stats) : undefined, shiny: !!pk.shiny,
               x: x!==undefined?x:Math.min(5,W()-1), y: y!==undefined?y:Math.min(5,H()-1) };
   S.tokens.push(t);
   S.fichas.push({ id:id8(), tokenId:t.id, nombre:pk.nombre, especie:pk.especie, img:pk.img||'',
@@ -4684,6 +4764,18 @@ const COLTIPO = {
   rock:'#a08055', ghost:'#6b5b95', dragon:'#5a4fcf', dark:'#4a4039',
   steel:'#8794a3', fairy:'#d87fa8'
 };
+/* Texto legible encima de cualquier color de tipo: los tipos claros
+   (eléctrico, hielo, hada) piden tinta oscura; los oscuros, blanco. */
+function tintaSobre(hex){
+  const h = String(hex||'').replace('#','');
+  if(h.length !== 6) return '#FFFFFF';
+  const v = [0,2,4].map(i=>{
+    let c = parseInt(h.slice(i,i+2),16)/255;
+    return c <= .03928 ? c/12.92 : ((c+.055)/1.055)**2.4;
+  });
+  const L = .2126*v[0] + .7152*v[1] + .0722*v[2];
+  return (L + .05) / .05 > 4.5 ? '#0B2340' : '#FFFFFF';
+}
 const NOMTIPO = {
   normal:'Normal', fire:'Fuego', water:'Agua', grass:'Planta', electric:'Eléctrico',
   ice:'Hielo', fighting:'Lucha', poison:'Veneno', ground:'Tierra', flying:'Volador',
@@ -4899,10 +4991,308 @@ function conEntrenador(t){
     ? `El <b>${esc(t.nombre)}</b> de <b>${esc(quien)}</b>`
     : `El <b>${esc(t.nombre)}</b> salvaje`;
 }
-function anunciarMovimiento(t, mov){
-  if(!mov) return;
-  anotar(`${conEntrenador(t)} ha usado <b>${esc(mov)}</b>`);
+
+/* ===================== REGLAS DE POKÉMON 5E =====================
+   Los datos vienen de poke5e.app (código ISC, © 2021 Timothy Foster;
+   datos de contenido de fans). El archivo poke5e-datos.json va al lado
+   de este tablero. Si no está, todo sigue funcionando: los movimientos
+   se anuncian como antes, sin tirada.
+   Reglas implementadas tal cual el código fuente de poke5e:
+     competencia     = 2 + floor((nivel-1)/4)
+     característica  = la más alta de las que admite el movimiento
+     bono de ataque  = competencia + modificador
+     CD de salvación = 8 + competencia + modificador
+     dados de daño   = el escalón de nivel (1, 5, 10, 17)
+     bono de daño    = modificador + STAB si el tipo coincide
+     crítico         = los dados se tiran dos veces
+*/
+let P5E = null, p5ePidiendo = null;
+const P5E_STOP = new Set(['style','form','forme','cloak','size','mode','pattern',
+  'plumage','breed','family','segment','strike','of','four','three','two']);
+function bolsaP5E(txt){
+  return String(txt||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().split(/[^a-z0-9]+/).filter(w=>w && !P5E_STOP.has(w)).sort().join(',');
 }
+async function cargarP5E(){
+  if(P5E) return P5E;
+  if(p5ePidiendo) return p5ePidiendo;
+  p5ePidiendo = (async ()=>{
+    const vacio = { mov:{}, pkm:{}, porBolsa:{}, porBase:{}, porNombre:{}, hay:false };
+    try{
+      const r = await fetch('poke5e-datos.json', {cache:'force-cache'});
+      if(!r.ok) throw new Error('sin datos');
+      const d = await r.json();
+      const pkm = d.pokemon || {}, mov = d.movimientos || {};
+      const porBolsa = {}, porBase = {}, porNombre = {};
+      for(const id of Object.keys(pkm)){
+        const b = bolsaP5E(id);
+        if(!porBolsa[b]) porBolsa[b] = id;
+        const base = id.split('-')[0];
+        if(!porBase[base]) porBase[base] = id;
+      }
+      for(const id of Object.keys(mov)){
+        porNombre[bolsaP5E(mov[id].n)] = id;          // nombre en español
+      }
+      P5E = { mov, pkm, porBolsa, porBase, porNombre, hay:true };
+    }catch{ P5E = vacio; }
+    return P5E;
+  })();
+  return p5ePidiendo;
+}
+/* Nombre de especie (en cualquier forma) -> id de poke5e. */
+function idP5E(especie){
+  if(!P5E || !P5E.hay) return null;
+  const limpia = String(especie||'').trim();
+  if(!limpia) return null;
+  const sl = slugObjeto(limpia);
+  if(P5E.pkm[sl]) return sl;
+  const b = bolsaP5E(limpia);
+  if(P5E.porBolsa[b]) return P5E.porBolsa[b];
+  const base = sl.split('-')[0];
+  if(P5E.pkm[base]) return base;
+  if(P5E.porBase[base]) return P5E.porBase[base];
+  return null;
+}
+/* Nombre de movimiento (slug, inglés bonito o español) -> id de poke5e. */
+function movP5E(nombre){
+  if(!P5E || !P5E.hay) return null;
+  const sl = slugObjeto(nombre);
+  if(P5E.mov[sl]) return sl;
+  const b = bolsaP5E(nombre);
+  if(P5E.porNombre[b]) return P5E.porNombre[b];
+  return null;
+}
+
+/* ---------- características ---------- */
+const CARACS = [['str','FUE','dStr','mStr'],['dex','DES','dDex','mDex'],
+                ['con','CON','dCon','mCon'],['int','INT','dInt','mInt'],
+                ['wis','SAB','dWis','mWis'],['cha','CAR','dCha','mCha']];
+const modStat = v => Math.floor(((+v || 10) - 10) / 2);
+const signo = n => (n >= 0 ? '+' : '−') + Math.abs(n);
+/* Dónde viven las características de lo que se está editando. */
+function duenoStats(t){
+  if(!t) return null;
+  if(t.esNpc) return t.esNpc;
+  if(t.esNpcPk) return t.esNpcPk.pk;
+  if(t.esPk) return t.esPk;
+  return t;
+}
+function statsDe(o){
+  const base = { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
+  if(o && o.stats) for(const k of Object.keys(base))
+    if(o.stats[k] != null) base[k] = +o.stats[k] || 10;
+  return base;
+}
+const competenciaP5E = nv => 2 + Math.floor((Math.max(1, +nv || 1) - 1) / 4);
+const ESCALONES = [1, 5, 10, 17];
+function escalonP5E(nv){
+  let e = 1; ESCALONES.forEach(v => { if((+nv||1) >= v) e = v; }); return e;
+}
+
+/* Calcula ataque, CD y daño de un movimiento para una pieza concreta. */
+function calcularP5E(t, nombreMov){
+  if(!P5E || !P5E.hay) return null;
+  const idM = movP5E(nombreMov); if(!idM) return null;
+  const m = P5E.mov[idM];
+  const o = duenoStats(t) || t;
+  const st = statsDe(o);
+  const nivel = Math.max(1, +(o.nivel || t.nivel) || 1);
+  const pb = competenciaP5E(nivel);
+
+  // característica de poder: la más alta de las que admite el movimiento
+  let lista = [];
+  if(Array.isArray(m.p)) lista = m.p;
+  else if(m.p === 'any') lista = ['str','dex','con','int','wis','cha'];
+  let car = null, alto = -1;
+  for(const a of lista){ if(st[a] > alto){ alto = st[a]; car = a; } }
+  const mod = car == null ? 0 : modStat(st[car]);
+
+  const r = { id:idM, nombre:m.n, tipo:m.t, pp:m.pp, tiempo:m.ti, alcance:m.r,
+              descripcion:(m.d || []).join(' '), categorias:m.c || [],
+              caracteristica:car, modificador:mod, competencia:pb, nivel };
+
+  if(m.at) r.ataque = { alcance:m.at, bono: pb + mod + (+t.atk || 0) };
+  if(m.sv) r.salvacion = { caracteristica:m.sv, cd: 8 + pb + mod };
+
+  if(m.dm){
+    // El tipo tera sustituye a los propios para el STAB, igual que en las reglas.
+    const tiposPk = (t.forma && t.forma.modo === 'tera' && t.forma.tipo)
+      ? [t.forma.tipo]
+      : String(t.tipos || '').split('/').map(x => slugObjeto(x)).filter(Boolean);
+    const hayStab = (m.dm.ty || []).some(x => tiposPk.includes(x));
+    let bono = hayStab ? pb : 0;                     // STAB 2024 = competencia
+    const code = String(m.dm.mo);
+    if(code === 'LEVEL') bono += nivel;
+    else if(code === 'MOVE + STAB') bono += mod + pb;
+    else if(/^\d+$/.test(code)) bono += parseInt(code, 10);
+    else { const g = code.match(/MOVE(\s*\+\s*(\d+))?/i); if(g) bono += mod + parseInt(g[2] || '0', 10); }
+    r.dano = { dados: m.dm.k[String(escalonP5E(nivel))] || m.dm.k['1'],
+               bono, stab: hayStab, tipo: m.dm.ty || [] };
+  }
+  return r;
+}
+
+async function anunciarMovimiento(t, mov){
+  if(!mov) return;
+  await cargarP5E();
+  const c = calcularP5E(t, mov);
+  if(!c){                                   // sin datos o movimiento desconocido
+    anotar(`${conEntrenador(t)} ha usado <b>${esc(mov)}</b>`);
+    return;
+  }
+  const col = COLTIPO[c.tipo] || '#3566AB';
+  const nomTipo = NOMTIPO[c.tipo] || c.tipo;
+  const filas = [];
+
+  filas.push(`<div class="tit">${conEntrenador(t)} usa <b>${esc(c.nombre)}</b> `
+    + `<span class="chip" style="background:${col};color:${tintaSobre(col)}">${esc(nomTipo)}</span></div>`);
+
+  if(c.ataque){
+    const nat = dd(20);
+    const critico = nat === 20, pifia = nat === 1;
+    const total = nat + c.ataque.bono;
+    const marca = critico ? ' <span class="cr">¡CRÍTICO!</span>'
+                : pifia  ? ' <span class="pf">pifia</span>' : '';
+    filas.push(`<div class="ln">Ataque ${c.ataque.alcance === 'melee' ? 'cuerpo a cuerpo' : 'a distancia'}: `
+      + `<span class="dados">d20(${nat}) ${signo(c.ataque.bono)}</span> = <b>${total}</b>${marca}</div>`);
+    c.critico = critico;
+  }
+  if(c.salvacion){
+    const cars = c.salvacion.caracteristica
+      .map(a => (CARACS.find(x => x[0] === a) || [,a])[1]).join(' / ');
+    filas.push(`<div class="ln">Salvación de ${esc(cars)}: <b>CD ${c.salvacion.cd}</b></div>`);
+  }
+  if(c.dano){
+    const [n, caras] = c.dano.dados.split('d').map(Number);
+    const veces = c.critico ? 2 : 1;
+    const tiradas = [];
+    for(let i = 0; i < n * veces; i++) tiradas.push(dd(caras));
+    const total = tiradas.reduce((a, b) => a + b, 0) + c.dano.bono;
+    const tiposDano = c.dano.tipo.map(x => NOMTIPO[x] || x).join(' / ');
+    filas.push(`<div class="ln">Daño ${esc(tiposDano)}: `
+      + `<span class="dados">${veces === 2 ? '2× ' : ''}${c.dano.dados}[${tiradas.join(', ')}] `
+      + `+ ${c.dano.bono}${c.dano.stab ? ' STAB' : ''}</span> = <b>${total}</b></div>`);
+  }
+  // La prosa lleva los dados de nivel 1 incrustados; se cambian por los de verdad.
+  let desc = c.descripcion;
+  if(c.dano){
+    const base = (P5E.mov[c.id].dm.k['1'] || '');
+    if(base && base !== c.dano.dados)
+      desc = desc.split(base).join(c.dano.dados);
+  }
+  filas.push(`<div class="desc">${esc(desc)}</div>`);
+  filas.push(`<div class="dados">${esc(c.caracteristica ? (CARACS.find(x=>x[0]===c.caracteristica)||[,'?'])[1] : 'sin característica')}`
+    + ` ${signo(c.modificador)} · competencia ${signo(c.competencia)} · nivel ${c.nivel} · PP ${c.pp} · ${esc(c.alcance)}</div>`);
+
+  anotar(`<div class="p5e">${filas.join('')}</div>`);
+}
+
+
+/* ---------- características y shiny en el editor ---------- */
+function pintarModsStats(){
+  for(const [, , idIn, idMod] of CARACS){
+    const n = $('#'+idIn), m = $('#'+idMod);
+    if(n && m) m.textContent = signo(modStat(n.value));
+  }
+}
+function pintarStats(t){
+  const st = statsDe(duenoStats(t));
+  for(const [k, , idIn] of CARACS){ const n = $('#'+idIn); if(n) n.value = st[k]; }
+  pintarModsStats();
+}
+function leerStats(){
+  const out = {};
+  for(const [k, , idIn] of CARACS){
+    const n = $('#'+idIn);
+    out[k] = Math.max(1, Math.min(30, +(n ? n.value : 10) || 10));
+  }
+  return out;
+}
+CARACS.forEach(([, , idIn]) => {
+  const n = $('#'+idIn);
+  if(n) n.addEventListener('input', pintarModsStats);
+});
+if($('#dStatsDiez')) $('#dStatsDiez').onclick = () => {
+  CARACS.forEach(([, , idIn]) => { const n = $('#'+idIn); if(n) n.value = 10; });
+  pintarModsStats();
+};
+if($('#dStatsBase')) $('#dStatsBase').onclick = async () => {
+  const t = editando; if(!t) return;
+  const b = $('#dStatsBase'); const antes = b.textContent;
+  b.disabled = true; b.textContent = 'BUSCANDO…';
+  await cargarP5E();
+  const id = idP5E(especieDe(t));
+  b.disabled = false; b.textContent = antes;
+  if(!id){ $('#dStatsNota').textContent = 'Poké 5e no tiene esta especie. Las características quedan como están.'; return; }
+  const p = P5E.pkm[id];
+  for(const [k, , idIn] of CARACS){ const n = $('#'+idIn); if(n && p.a[k] != null) n.value = p.a[k]; }
+  pintarModsStats();
+  $('#dStatsNota').innerHTML = `Base de <b>${esc(p.n)}</b> en Poké 5e · CA ${p.ac} · PG base ${p.hp} (${p.hd})`
+    + ` · nivel mínimo ${p.ml || 1}. Súbelas a mano según evolución y niveles 4, 8, 12, 16 y 20.`;
+};
+
+/* Qué especie representa esta ficha, mire por donde se mire. */
+function especieDe(t){
+  if(!t) return '';
+  return t.especie || (t.esPk && t.esPk.especie) || (t.esNpc && t.esNpc.especie)
+    || (t.esNpcPk && t.esNpcPk.pk.especie) || '';
+}
+function esFichaPokemon(t){
+  return !!(especieDe(t) || (t.esNpcPk && !especieDe(t)));
+}
+
+/* Sólo los Pokémon llevan objeto; los entrenadores y NPC no. */
+function ajustarObjetoYShiny(t){
+  const esPk = esFichaPokemon(t);
+  const w = $('#dObjWrap'); if(w) w.style.display = esPk ? '' : 'none';
+  const sw = $('#dShinyWrap');
+  if(sw){
+    sw.style.display = esPk ? 'flex' : 'none';
+    const o = duenoStats(t);
+    const marcado = !!(o && o.shiny);
+    if($('#dShiny')) $('#dShiny').checked = marcado;
+    if($('#dShinyNota')) $('#dShinyNota').textContent = marcado
+      ? 'Sprite variocolor activo.'
+      : 'Cambia el sprite por la versión variocolor.';
+  }
+  const bt = $('#dStatsBt'); if(bt) bt.style.display = esPk ? '' : 'none';
+}
+
+/* Cambia una ilustración por su versión shiny y al revés. Sirve para
+   PokéAPI (official-artwork, sprites, home) y para los sprites de poke5e. */
+function urlShiny(u, on){
+  if(!u) return u;
+  if(on){
+    if(/\/official-artwork\//.test(u) && !/\/official-artwork\/shiny\//.test(u))
+      return u.replace('/official-artwork/', '/official-artwork/shiny/');
+    if(/\/other\/home\//.test(u) && !/\/home\/shiny\//.test(u))
+      return u.replace('/other/home/', '/other/home/shiny/');
+    if(/\/sprites\/pokemon\/\d+\.png$/.test(u))
+      return u.replace('/sprites/pokemon/', '/sprites/pokemon/shiny/');
+    if(/\/main\.png$/.test(u))   return u.replace('/main.png', '/main-shiny.png');
+    if(/\/sprite\.png$/.test(u)) return u.replace('/sprite.png', '/sprite-shiny.png');
+    return u;
+  }
+  return u.replace('/official-artwork/shiny/', '/official-artwork/')
+          .replace('/other/home/shiny/', '/other/home/')
+          .replace('/sprites/pokemon/shiny/', '/sprites/pokemon/')
+          .replace('/main-shiny.png', '/main.png')
+          .replace('/sprite-shiny.png', '/sprite.png');
+}
+if($('#dShiny')) $('#dShiny').addEventListener('change', () => {
+  const t = editando; if(!t) return;
+  const on = $('#dShiny').checked;
+  const nueva = urlShiny(t.img || '', on);
+  if(nueva && nueva !== t.img){
+    t.img = nueva;
+    const pv = $('#dPrev');
+    if(pv) pv.innerHTML = `<img src="${t.img}" alt="">`;
+    if($('#dlgImg')) $('#dlgImg').src = t.img;
+  }
+  if($('#dShinyNota')) $('#dShinyNota').textContent = on
+    ? 'Sprite variocolor activo.'
+    : 'Cambia el sprite por la versión variocolor.';
+});
 
 /* ---------- dentro del editor de ficha ---------- */
 async function montarMovimientos(t){
