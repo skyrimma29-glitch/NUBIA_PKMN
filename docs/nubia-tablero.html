@@ -547,6 +547,12 @@ body.herr-abierta #cajonHerr{display:flex;transform:none}
 /* ------------- movimientos ------------- */
 .movs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .movs input{width:100%}
+.movs2 button[data-tp],.movbt button[data-tp]{transition:border-color .12s,box-shadow .12s,color .12s}
+.movs2 button[data-tp]:hover:not(:disabled),.movbt button[data-tp]:hover:not(:disabled){
+  border-color:var(--mt);box-shadow:0 0 0 2px var(--mt),0 0 10px -2px var(--mt);
+  background:color-mix(in srgb, var(--mt) 14%, transparent)}
+.movs2 button[data-tp]:focus-visible,.movbt button[data-tp]:focus-visible{
+  outline:2px solid var(--mt);outline-offset:1px}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
 .stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-3);margin:0}
@@ -722,6 +728,7 @@ html[data-tema="oscuro"] .tk .due{background:rgba(0,0,0,.6)}
 .formas button.on[data-forma="dinamax"],.formas button.on[data-forma="gmax"]{background:#C83E60}
 .formas button.on[data-forma="tera"]{background:#2E9C90}
 .formas button.on[data-forma="z"]{background:#C07F18}
+.formas button.on[data-sinmax]{background:#1F6B41}
 .formas .tipoTera{font-family:'Alegreya Sans',sans-serif;font-size:12px;padding:5px 7px;
   border-radius:var(--r-s);border:1px solid var(--borde);background:var(--arena-hueso);color:var(--txt)}
 .formas.compacta{gap:4px;margin:6px 0 0}
@@ -1005,7 +1012,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v11 · poké 5e</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v12 · gimmicks</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1881,7 +1888,7 @@ function dibujarTokens(){
   // solo desplaza la que ya está en pantalla. Adiós al parpadeo.
   const firma = visibles.map(t=>[t.id, t.color, t.img, t.nivel, t.nombre,
     (t.cond||[]).join(''), (t.objeto&&t.objeto.img)||'', sel===t.id,
-    entrenadorDe(t)||'', t.forma ? t.forma.modo+(t.forma.color||'') : '',
+    entrenadorDe(t)||'', t.forma ? t.forma.modo+(t.forma.color||'')+(t.forma.sinMax?'o':'m') : '',
     (t.zDestello && Date.now()<t.zDestello.hasta) ? t.zDestello.color : '',
     zArmado===t.id, soyDM||t.dueno===yo].join('~')).join('|');
 
@@ -1964,8 +1971,13 @@ function dibujarFichas(){
         if(tk && tk.forma){ /* la etiqueta se añade abajo */ }
         if(!editable || !f.especie) return '';
         const movsHtml = mv.length
-          ? `<div class="movs2">${mv.map((m,i)=>
-              `<button data-mov="${f.id}|${i}" title="${esc(m)}">${esc(m)}</button>`).join('')}</div>`
+          ? `<div class="movs2">${mv.map((m,i)=>{
+              const tp = tipoMovSync(m), cl = tp ? (COLTIPO[tp]||'') : '';
+              const vis = nombreMostrado(tk, m);
+              const tit = vis === m ? m : (vis + ' — antes ' + m);
+              return `<button data-mov="${f.id}|${i}" title="${esc(tit)}"`
+                   + `${cl?` style="--mt:${cl}"`:''}${tp?` data-tp="${tp}"`:''}>${esc(vis)}</button>`;
+            }).join('')}</div>`
           : '';
         if(tk) sondearFormas(tk);
         const formasHtml = tk ? `<div class="formas compacta">${construirBotonesForma(tk, true)}</div>` : '';
@@ -2308,9 +2320,29 @@ $('#dOk').onclick=()=>{
   t.stats  = leerStats();
   t.shiny  = !!($('#dShiny') && $('#dShiny').checked);
   if(t.especie) t.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
-  const pkEq = (equipoLeer(t.dueno||yo).eq.concat(equipoLeer(t.dueno||yo).caja))
-    .find(x=>x && x.id===t.pk);
-  if(pkEq){ pkEq.objeto = objetoTmp; pkEq.movs = t.movs; }  // objeto y ataques viajan con el Pokémon
+  /* El Pokémon guardado tiene que recibir TODO lo que se acaba de editar.
+     Antes solo se le pasaban objeto y ataques, y además se buscaba únicamente
+     por t.pk; las piezas creadas a mano no tienen ese enlace, así que las
+     características se quedaban por el camino. */
+  if(t.especie){
+    const quien = t.dueno || yo;
+    const e = equipoLeer(quien);
+    const mismaEspecie = x => x && (x.id === t.pk ||
+      String(x.especie||'').toLowerCase() === String(t.especie||'').toLowerCase());
+    const pkEq = e.eq.find(mismaEspecie) || e.caja.find(mismaEspecie);
+    if(pkEq){
+      t.pk = pkEq.id;                       // se deja el enlace para la próxima vez
+      pkEq.objeto = t.objeto;
+      pkEq.movs   = (t.movs || []).slice();
+      pkEq.stats  = Object.assign({}, t.stats);
+      pkEq.shiny  = !!t.shiny;
+      pkEq.nivel  = t.nivel || pkEq.nivel;
+      pkEq.nombre = t.nombre || pkEq.nombre;
+      if(t.img)   pkEq.img   = t.img;
+      if(t.tipos) pkEq.tipos = t.tipos;
+      guardarEquipo(quien, e);              // y se persiste, que antes tampoco
+    }
+  }
   t.cond=[...$('#dCond').querySelectorAll('input:checked')].map(i=>i.dataset.c);
   let f=S.fichas.find(x=>x.tokenId===t.id);
   if(!f){ f={id:id8(), tokenId:t.id, nombre:t.nombre}; S.fichas.push(f); }
@@ -2378,6 +2410,7 @@ $('#pkAdd').onclick = async ()=>{
                   dueno:t.dueno, pv:ps, pvMax:ps, ini:0 });
   $('#pkNom').value='';
   pintar(); enviar('estado',S);
+  ponerStatsBase(t).then(()=>{ pintar(); enviar('estado',S); });
 };
 
 /* ===================== FICHA PROPIA / TOKEN ===================== */
@@ -2526,6 +2559,7 @@ async function adornarPokemon(lista){
       const j = await r.json();
       pk.img = j.sprites?.other?.['official-artwork']?.front_default || j.sprites?.front_default || '';
       if(!pk.tipos) pk.tipos = j.types.map(t=>t.type.name).join(' / ');
+      await ponerStatsBase(pk);      // características base de Poké 5e, si no las trae
     }catch{}
   }));
   return lista;
@@ -3556,7 +3590,22 @@ function alEquipo(jugador, pk){
   const e = equipoLeer(jugador);
   const yaEsta = p => p && (p.id===pk.id ||
     String(p.especie||'').toLowerCase() === String(pk.especie||'').toLowerCase());
-  if(e.eq.some(yaEsta) || e.caja.some(yaEsta)) return;
+  /* Si ya está en el equipo no se duplica, pero sí se pone al día: antes se
+     salía sin más y las características editadas en la mesa nunca llegaban
+     al Pokémon guardado, así que al volver a sacarlo aparecían en 10. */
+  const existente = e.eq.find(yaEsta) || e.caja.find(yaEsta);
+  if(existente){
+    if(pk.stats)  existente.stats  = Object.assign({}, pk.stats);
+    if(pk.shiny !== undefined) existente.shiny = !!pk.shiny;
+    if(pk.nivel)  existente.nivel  = pk.nivel;
+    if(pk.img)    existente.img    = pk.img;
+    if(pk.tipos)  existente.tipos  = pk.tipos;
+    if(pk.nombre) existente.nombre = pk.nombre;
+    if(pk.movs)   existente.movs   = pk.movs.slice();
+    if(pk.objeto !== undefined) existente.objeto = pk.objeto;
+    guardarEquipo(jugador, e);
+    return;
+  }
   const hueco = e.eq.findIndex(p=>!p);
   if(hueco >= 0) e.eq[hueco] = pk; else e.caja.push(pk);
   anotar(`<b>${esc(pk.nombre)}</b> se une al equipo de <b>${esc(jugador)}</b>`);
@@ -4052,10 +4101,12 @@ if($('#dEqAdd')) $('#dEqAdd').onclick = async ()=>{
   }catch{}
   b.disabled = false; b.textContent = 'AÑADIR';
   n.equipo = n.equipo || [];
-  n.equipo.push({ id:id8(), especie:nombre, nombre, nivel:Math.max(1,+$('#dEqNivel').value||1),
-                  img, tipos, color:'#3566AB' });
+  const nuevoPk = { id:id8(), especie:nombre, nombre, nivel:Math.max(1,+$('#dEqNivel').value||1),
+                  img, tipos, color:'#3566AB' };
+  n.equipo.push(nuevoPk);
   $('#dEqNom').value='';
   pintarEquipoNpc(n); pintarNpcs(); enviar('estado', S);
+  ponerStatsBase(nuevoPk).then(()=>{ pintarEquipoNpc(n); enviar('estado', S); });
 };
 
 /* Saca a un Pokémon del equipo guardado de un NPC y lo pone en el tablero. */
@@ -4857,7 +4908,7 @@ async function alternarForma(t, modo, tipoTera){
     anotar(`${conEntrenador(t)} teracristaliza · tipo <b>${esc(NOMTIPO[tipo]||tipo)}</b>`);
   } else if(modo === 'dinamax'){
     t.forma = { modo:'dinamax' };
-    anotar(`${conEntrenador(t)} usa <b>Dinamax</b>`);
+    anotar(`${conEntrenador(t)} usa <b>Dinamax</b> · sus ataques pasan a Maximus`);
   } else {
     // mega y gigantamax cambian la ilustración
     const f = await spriteForma(t.especie, modo);
@@ -4865,8 +4916,11 @@ async function alternarForma(t, modo, tipoTera){
       anotar(`<b>${esc(t.nombre)}</b> no tiene forma ${FORMAS[modo].etiqueta}.`, false);
       return;
     }
-    t.forma = { modo, img:f.img, imgBase:t.img, tipos:f.tipos };
-    if(f.img) t.img = f.img;
+    // El sprite de la forma también tiene variocolor: si la pieza era shiny,
+    // lo sigue siendo transformada.
+    const imgForma = urlShiny(f.img || '', !!t.shiny);
+    t.forma = { modo, img:imgForma, imgBase:t.img, tipos:f.tipos };
+    if(imgForma) t.img = imgForma;
     anotar(`<b>${esc(t.nombre)}</b> usa <b>${FORMAS[modo].etiqueta}</b>`);
   }
   pintar(); guardarFormaEnPokemon(t);
@@ -4914,8 +4968,14 @@ async function dispararZ(t, movimiento){
   const tipo = await tipoDeMovimiento(movimiento);
   t.zDestello = { tipo, color: COLTIPO[tipo] || '#E8A33D', hasta: Date.now() + 5000 };
   zArmado = null;
-  anotar(`${conEntrenador(t)} desata el <b>Movimiento Z</b> de tipo `
-       + `<b>${esc(NOMTIPO[tipo]||tipo)}</b> con ${esc(movimiento)}`);
+  const nomZ = ZMOV[tipo];
+  anotar(nomZ
+    ? `${conEntrenador(t)} desata <b>${esc(nomZ)}</b> `
+      + `<span class="chip" style="background:${COLTIPO[tipo]||'#E8A33D'};`
+      + `color:${tintaSobre(COLTIPO[tipo]||'#E8A33D')}">${esc(NOMTIPO[tipo]||tipo)}</span>`
+      + ` partiendo de ${esc(movimiento)}`
+    : `${conEntrenador(t)} desata el <b>Movimiento Z</b> de tipo `
+      + `<b>${esc(NOMTIPO[tipo]||tipo)}</b> con ${esc(movimiento)}`);
   pintar(); pintarBotonesForma();
   enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
   setTimeout(()=>{
@@ -5128,6 +5188,13 @@ function calcularP5E(t, nombreMov){
     else { const g = code.match(/MOVE(\s*\+\s*(\d+))?/i); if(g) bono += mod + parseInt(g[2] || '0', 10); }
     r.dano = { dados: m.dm.k[String(escalonP5E(nivel))] || m.dm.k['1'],
                bono, stab: hayStab, tipo: m.dm.ty || [] };
+    /* Teraexplosión es el único movimiento al que el teracristal cambia las
+       reglas: su daño pasa a ser del teratipo, y entonces sí recibe STAB. */
+    if(idM === 'tera-blast' && t.forma && t.forma.modo === 'tera' && t.forma.tipo){
+      r.dano.tipo = [t.forma.tipo];
+      r.tipo = t.forma.tipo;
+      if(!r.dano.stab){ r.dano.stab = true; r.dano.bono += pb; }
+    }
   }
   return r;
 }
@@ -5144,7 +5211,13 @@ async function anunciarMovimiento(t, mov){
   const nomTipo = NOMTIPO[c.tipo] || c.tipo;
   const filas = [];
 
-  filas.push(`<div class="tit">${conEntrenador(t)} usa <b>${esc(c.nombre)}</b> `
+  /* Con Dinamax o Gigamax se anuncia el nombre Maximus, pero los números
+     salen del movimiento de verdad, que es el que está guardado. */
+  const visto = nombreMostrado(t, mov);
+  const titulo = (visto && slugObjeto(visto) !== slugObjeto(c.nombre) && slugObjeto(visto) !== slugObjeto(mov))
+    ? `<b>${esc(visto)}</b> <span class="dados">(${esc(c.nombre)})</span>`
+    : `<b>${esc(c.nombre)}</b>`;
+  filas.push(`<div class="tit">${conEntrenador(t)} usa ${titulo} `
     + `<span class="chip" style="background:${col};color:${tintaSobre(col)}">${esc(nomTipo)}</span></div>`);
 
   if(c.ataque){
@@ -5188,6 +5261,69 @@ async function anunciarMovimiento(t, mov){
 }
 
 
+
+/* Rellena las características base de Poké 5e en un Pokémon recién creado o
+   importado, para que nadie tenga que pulsar el botón a mano. Si ya las trae,
+   no se tocan: lo que el jugador haya repartido manda siempre. */
+async function ponerStatsBase(pk){
+  if(!pk || pk.stats) return pk;
+  await cargarP5E();
+  const id = idP5E(pk.especie || pk.nombre);
+  if(id && P5E.pkm[id]) pk.stats = Object.assign({}, P5E.pkm[id].a);
+  return pk;
+}
+
+/* ---------- nombres de los gimmicks ----------
+   Los nombres en español son los oficiales, tomados de PokéAPI.
+   Gigamax usa los mismos Maximus: los movimientos G-Max exclusivos de cada
+   especie no existen en ninguna de las dos bases, así que no se inventan. */
+const MAXMOV = {
+  normal:'Maxiataque', fighting:'Maxipuño', flying:'Maxiciclón', poison:'Maxiácido',
+  ground:'Maxitemblor', rock:'Maxilito', bug:'Maxinsecto', ghost:'Maxiespectro',
+  steel:'Maximetal', fire:'Maxignición', water:'Maxichorro', grass:'Maxiflora',
+  electric:'Maxitormenta', psychic:'Maxionda', ice:'Maxihelada', dragon:'Maxidraco',
+  dark:'Maxisombra', fairy:'Maxiestela'
+};
+const MAXGUARDIA = 'Maxibarrera';          // para los movimientos de estado
+const ZMOV = {
+  normal:'Carrera Arrolladora', fighting:'Ráfaga Demoledora', flying:'Picado Supersónico',
+  poison:'Diluvio Corrosivo', ground:'Barrena Telúrica', rock:'Aplastamiento Gigalítico',
+  bug:'Guadaña Sedosa', ghost:'Presa Espectral', steel:'Hélice Trepanadora',
+  fire:'Hecatombe Pírica', water:'Hidrovórtice Abisal', grass:'Megatón Floral',
+  electric:'Gigavoltio Destructor', psychic:'Disruptor Psíquico', ice:'Crioaliento Despiadado',
+  dragon:'Dracoaliento Devastador', dark:'Agujero Negro Aniquilador', fairy:'Arrumaco Sideral'
+};
+
+/* El tipo de un movimiento sin esperar a la red: primero Poké 5e, que ya está
+   en memoria, y si no el caché de PokéAPI que llena tipoDeMovimiento(). */
+function tipoMovSync(nombre){
+  if(P5E && P5E.hay){
+    const id = movP5E(nombre);
+    if(id) return P5E.mov[id].t;
+  }
+  const sl = slugObjeto(nombre);
+  return cacheTipoMov.has(sl) ? cacheTipoMov.get(sl) : null;
+}
+/* ¿Es un movimiento de estado? Los de estado pasan a Maxibarrera. */
+function esMovEstado(nombre){
+  if(!(P5E && P5E.hay)) return false;
+  const id = movP5E(nombre); if(!id) return false;
+  /* Lo que decide es si hace daño, no si tiene tirada de ataque: Fuego Fatuo
+     la tiene y aun así es de estado, así que pasa a Maxibarrera. */
+  return !P5E.mov[id].dm;
+}
+/* Cómo se llama este movimiento ahora mismo, según la forma activa. El
+   movimiento original nunca se toca: t.movs sigue intacto, esto es solo
+   la etiqueta que se ve. */
+function nombreMostrado(t, mov){
+  if(!mov) return mov;
+  const fm = t && t.forma;
+  if(!fm || fm.sinMax) return mov;
+  if(fm.modo !== 'dinamax' && fm.modo !== 'gmax') return mov;
+  if(esMovEstado(mov)) return MAXGUARDIA;
+  const tipo = tipoMovSync(mov);
+  return (tipo && MAXMOV[tipo]) ? MAXMOV[tipo] : mov;
+}
 /* ---------- características y shiny en el editor ---------- */
 function pintarModsStats(){
   for(const [, , idIn, idMod] of CARACS){
@@ -5318,8 +5454,14 @@ async function montarMovimientos(t){
 function pintarBotonesMov(t){
   const c = $('#dMovBt'); if(!c) return;
   const m = [0,1,2,3].map(i => ($('#dMov'+i) ? $('#dMov'+i).value.trim() : ''));
-  c.innerHTML = m.map((x,i)=>
-    `<button data-usar="${i}" ${x?'':'disabled'} title="${esc(x||'')}">${esc(x||'— vacío —')}</button>`).join('');
+  c.innerHTML = m.map((x,i)=>{
+    if(!x) return `<button data-usar="${i}" disabled>— vacío —</button>`;
+    const tp = tipoMovSync(x), cl = tp ? (COLTIPO[tp]||'') : '';
+    const vis = nombreMostrado(t, x);
+    const tit = vis === x ? x : (vis + ' — antes ' + x);
+    return `<button data-usar="${i}" title="${esc(tit)}"`
+         + `${cl?` style="--mt:${cl}"`:''}${tp?` data-tp="${tp}"`:''}>${esc(vis)}</button>`;
+  }).join('');
 }
 [0,1,2,3].forEach(i=>{
   const n = $('#dMov'+i);
@@ -5356,6 +5498,13 @@ function construirBotonesForma(t, compacto){
   const zOn = zArmado === t.id;
   h += `<button data-zarm="${t.id}" ${tieneLlave('z')?'':'disabled'} class="${zOn?'on':''}"
     data-forma="z" title="${tieneLlave('z')?'Prepara el próximo movimiento como Z':'Falta el Anillo Z'}">Z</button>`;
+  // Con Dinamax o Gigamax los ataques se renombran a Maximus; este botón
+  // devuelve los nombres de siempre sin perder nada: t.movs no se toca nunca.
+  if(fm && (fm.modo === 'dinamax' || fm.modo === 'gmax')){
+    h += `<button data-sinmax="${t.id}" class="${fm.sinMax?'':'on'}"
+      title="${fm.sinMax?'Mostrar los nombres Maximus':'Volver a los nombres originales'}"
+      >${fm.sinMax ? 'ORIGINAL' : 'MAXIMUS'}</button>`;
+  }
   if(!compacto){
     const tipoAct = (fm && fm.modo==='tera') ? fm.tipo : '';
     h += `<select class="tipoTera" data-tera="${t.id}" title="Tipo al teracristalizar">
@@ -5386,6 +5535,19 @@ function piezaPorId(id){
   return S.tokens.find(t=>t.id===id) || todasLasPiezas().find(t=>t.id===id) || null;
 }
 document.addEventListener('click', async e=>{
+  const sm = e.target.closest('[data-sinmax]');
+  if(sm && !sm.disabled){
+    const t = piezaPorId(sm.dataset.sinmax);
+    if(t && t.forma){
+      t.forma.sinMax = !t.forma.sinMax;
+      anotar(`Los ataques de <b>${esc(t.nombre)}</b> se muestran con `
+        + (t.forma.sinMax ? 'sus nombres originales' : 'nombres Maximus'), false);
+      pintar(); pintarBotonesForma(); pintarBotonesMov(editando || t);
+      guardarFormaEnPokemon(t);
+      enviar(soyDM?'estado':'tokenUpd', soyDM?S:t);
+    }
+    return;
+  }
   const z = e.target.closest('[data-zarm]');
   if(z && !z.disabled){ const t = piezaPorId(z.dataset.zarm); if(t) armarZ(t); return; }
   const b = e.target.closest('[data-forma]');
@@ -5395,6 +5557,7 @@ document.addEventListener('click', async e=>{
     await alternarForma(t, b.dataset.forma, sel ? sel.value : null);
     if(b.dataset.forma !== 'tera' && !t.forma) restaurarImagen(t);
     pintarBotonesForma();
+    if(editando && editando.id === t.id) pintarBotonesMov(editando);
   }
 });
 document.addEventListener('change', async e=>{
