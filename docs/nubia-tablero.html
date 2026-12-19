@@ -139,7 +139,8 @@ dialog[open]{animation:brotar .16s ease both}
 /* Con una herramienta de señalización activa las fichas se vuelven
    intraspasables al ratón: así trazar por encima de un token no abre su
    editor sin querer. Vuelven a su sitio al soltar la herramienta. */
-body.senalando .tk{pointer-events:none}
+body.senalando .tk,
+body.senalando #capaTokens{pointer-events:none}
 body.senalando #tablero{cursor:crosshair}
 #capaPings{position:absolute;inset:0;pointer-events:none;z-index:40}
 body.escaneando #tablero{outline:4px solid #e0524f;outline-offset:3px}
@@ -1217,7 +1218,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v24 · derivados</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v25 · una sola vida</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1250,7 +1251,7 @@ footer code,footer b{color:#fff}
           <input id="tkArch" type="file" accept="image/*" style="flex:1;min-width:0;padding:4px">
         </div>
         <div class="fila">
-          <div style="flex:1"><label for="tkPv">PS</label><input id="tkPv" type="number" min="1" value="10"></div>
+          <div style="flex:1"><label for="tkPv">PG/PS</label><input id="tkPv" type="number" min="1" value="10"></div>
           <div style="flex:1"><label for="tkPvMax">MÁX</label><input id="tkPvMax" type="number" min="1" value="10"></div>
         </div>
         <div class="fila"><button class="bt rosa" id="crearTk" style="flex:1">CREAR MI FICHA</button></div>
@@ -1806,8 +1807,8 @@ footer code,footer b{color:#fff}
     </div>
     <div class="fila">
       <div style="flex:1"><label for="dNivel">NIVEL</label><input id="dNivel" type="number" min="0"></div>
-      <div style="flex:1"><label for="dPv">PS</label><input id="dPv" type="number"></div>
-      <div style="flex:1"><label for="dPvMax">MÁX</label><input id="dPvMax" type="number"></div>
+      <div style="flex:1"><label for="dPv">PG/PS</label><input id="dPv" type="number"></div>
+      <div style="flex:1"><label for="dPvMax">PG/PS MÁX</label><input id="dPvMax" type="number"></div>
     </div>
     <p class="statnota" id="dDeriv"></p>
     <div class="fila" id="dLlaveFila" style="display:none">
@@ -2115,7 +2116,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v24';
+const VERSION = 'v25';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -2469,6 +2470,10 @@ document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{
 /* ===================== ARRASTRE Y DOBLE CLIC ===================== */
 let drag=null, redibujoPendiente=false;
 $('#capaTokens').addEventListener('pointerdown', e=>{
+  // Cerrojo: con una herramienta de señalización activa las fichas no existen
+  // para el puntero. La CSS ya las apaga, pero eso depende del apilado de capas
+  // y de que ningún estilo en línea la pise; esto no depende de nada.
+  if(herramienta) return;
   const n=e.target.closest('.tk'); if(!n) return;
   const t=S.tokens.find(x=>x.id===n.dataset.id); if(!t) return;
   const movible = soyDM || t.dueno===yo;
@@ -3381,6 +3386,7 @@ document.querySelectorAll('#herr [data-t]').forEach(b=>b.onclick=()=>{
   $('#capaAreas').classList.toggle('activa', !!herramienta);
   $('#capaAreas').classList.toggle('borrando', herramienta==='borrador');
   document.body.classList.toggle('senalando', !!herramienta);
+  if(herramienta) terminarArrastre();   // si había una ficha a medio agarrar, se suelta
 });
 function borrarEn(e){
   const g=e.target.closest('g[data-id]');
@@ -3649,10 +3655,9 @@ function aplicarNivelPk(){
   f.stats = Object.assign({}, base);
   f.nivel = destino;
   if(t){ t.nivel = destino; t.stats = Object.assign({}, base); }
-  // PG al nuevo nivel, conservando la proporción
-  if(f.pvMax){ const prop = f.pv / f.pvMax;
-    const nuevo = Math.max(1, Math.round(destino * 4.5));
-    f.pvMax = nuevo; f.pv = Math.max(1, Math.round(nuevo * prop)); }
+  // Aquí seguía viva la cuenta inventada (nivel × 4,5) mientras el editor ya
+  // usaba la de Poké 5e: por eso la vida cambiaba según por dónde se tocara.
+  fijarPV(f);
   // y al Pokémon guardado del equipo, si lo hay
   if(t && t.pk){
     const e = equipoLeer(t.dueno || yo);
@@ -3680,11 +3685,23 @@ function pgPokemon(especie, nivel, conMod){
   const id = (P5E && P5E.hay) ? idP5E(especie) : null;
   const p = id ? P5E.pkm[id] : null;
   const nv = Math.max(1, +nivel || 1);
-  if(!p) return Math.max(1, Math.round(nv * 4.5));          // sin datos, lo de antes
+  if(!p){
+    // Especie que Poké 5e no trae: misma cuenta de D&D con d6, para que no
+    // haya dos maneras distintas de sacar la vida en la misma mesa.
+    const c = (conMod === undefined) ? 0 : conMod;
+    return Math.max(1, 6 + c + (nv - 1) * (4 + c));
+  }
   const caras = parseInt(String(p.hd||'d6').replace('d','')) || 6;
   const medio = Math.floor(caras/2) + 1;
-  const con = (conMod === undefined) ? modStat((p.a||{}).con || 10) : conMod;
-  return Math.max(8, Math.round(p.hp + (nv - (p.ml||1)) * (medio + con)));
+  const conBase = modStat((p.a||{}).con || 10);
+  const con = (conMod === undefined) ? conBase : conMod;
+  const ml = p.ml || 1;
+  /* Los PG del libro ya llevan la CON de la especie en sus niveles mínimos, así
+     que el bono por nivel solo valía de ahí para arriba y editar la CON no movía
+     nada en un Pokémon de nivel bajo. Como en D&D la CON cuenta en TODOS los
+     dados de golpe, la diferencia contra la CON de la especie se aplica también
+     a esos niveles mínimos. Con la CON de fábrica sale el número exacto del libro. */
+  return Math.max(8, Math.round(p.hp + (nv - ml) * (medio + con) + (con - conBase) * ml));
 }
 function caPokemon(especie){
   const id = (P5E && P5E.hay) ? idP5E(especie) : null;
@@ -3710,6 +3727,25 @@ function derivados(f, t){
            pvMax: e ? pgEntrenador(e) : null,
            ca: null, ini: modStat(st.dex),
            dado: (ENT && ENT.dadoGolpe) || 'd6' };
+}
+/* PG (Poké 5e) y PS (D&D) son el mismo número, así que en toda la mesa se
+   llaman PG/PS y salen siempre de aquí: nunca se escriben a mano. Entrenador
+   y Pokémon usan la misma cuenta, la de D&D, cambiando solo el dado:
+     nivel 1 = dado entero + mod CON
+     cada nivel siguiente = media del dado + mod CON
+   Por eso subir CON sube la vida de todos los niveles de golpe. Las fichas de
+   NPC que no son Pokémon ni entrenadores no tienen cuenta y quedan a mano. */
+function fijarPV(f){
+  if(!f) return 0;
+  const t = S.tokens.find(x=>x.id===f.tokenId);
+  const d = derivados(f, t);
+  if(!d.pvMax) return +f.pvMax || 0;          // NPC suelto: se respeta lo suyo
+  const antes = +f.pvMax || 0;
+  f.pvMax = d.pvMax;
+  if(!antes) f.pv = d.pvMax;                   // ficha nueva: a tope
+  else if(d.pvMax !== antes) f.pv = (+f.pv || 0) + (d.pvMax - antes);
+  f.pv = Math.max(0, Math.min(d.pvMax, +f.pv || 0));
+  return f.pvMax;
 }
 /* ---------- captura ---------- */
 function listaCapturables(){
@@ -6291,7 +6327,7 @@ function pintarEnt(){
   const pg = pgEntrenador(e);
   $('#dEntResumen').innerHTML =
      `<div><b>${signo(competenciaP5E(e.nivel))}</b><span>COMPETENCIA</span></div>`
-   + `<div><b>${pg}</b><span>PG MÁXIMOS</span></div>`
+   + `<div><b>${pg}</b><span>PG/PS MÁXIMOS</span></div>`
    + `<div><b>${fila.slots}</b><span>POKÉSLOTS</span></div>`
    + `<div><b>${fila.sr}</b><span>SR MÁXIMO</span></div>`
    + `<div><b>${e.esp.length}/${cuota}</b><span>ESPECIALIZ.</span></div>`
@@ -6299,11 +6335,13 @@ function pintarEnt(){
 
   const g = $('#dEntGlosario');
   if(g) g.innerHTML = `<details><summary>¿QUÉ SIGNIFICA CADA DATO?</summary>
-    <div class="rasgo"><div class="rt"><span>PG · Puntos de Golpe</span><span class="rn">tu salud</span></div>
+    <div class="rasgo"><div class="rt"><span>PG/PS · Puntos de Golpe</span><span class="rn">tu salud</span></div>
       <p>Lo que aguantas antes de caer. Son <b>tuyos, no de tus Pokémon</b>: cada Pokémon lleva los suyos.
          Se calculan con tu <b>dado de golpe</b>, que para el entrenador es <b>${ENT.dadoGolpe||'d6'}</b>
          en las reglas de 2024: el máximo del dado en el nivel 1, y la media más tu modificador de CON
-         en cada nivel siguiente. Por eso subir CON te da PG en todos los niveles a la vez.</p></div>
+         en cada nivel siguiente. Por eso subir CON te sube la vida de todos los niveles a la vez.
+         En Poké 5e se llaman PG y en D&amp;D PS: es el mismo número. La mesa lo calcula sola,
+         así que no hay que escribirlo a mano.</p></div>
     <div class="rasgo"><div class="rt"><span>SR · Species Rating</span><span class="rn">cuánto te obedecen</span></div>
       <p>Cada <b>especie</b> de Pokémon tiene el suyo: cuanto más fuerte, más alto.
          El <b>SR máximo</b> de la tabla es el tope que tu nivel te deja controlar.
@@ -6668,9 +6706,7 @@ function aplicarNivel(){
   if(NIV.pasos.some(p=>p.k==='rasgo') && snd)
     e.notas.push(`Nivel ${NIV.destino}: rasgo **${snd.r[String(NIV.destino)].n}**`);
   f.nivel = e.nivel;
-  const pgN = pgEntrenador(e);
-  if(f.pvMax){ const d = pgN - f.pvMax; f.pvMax = pgN; f.pv = Math.max(1, (f.pv||0) + Math.max(0,d)); }
-  else { f.pvMax = pgN; f.pv = pgN; }
+  fijarPV(f);
   anotar(`<b>${esc(f.nombre||'Entrenador')}</b> sube al <b>nivel ${e.nivel}</b>`
     + (NIV.elec.senda && NIV.elec.senda!==NIV.inicio.senda ? ` · senda <b>${esc(ENT.porSenda[e.senda].n)}</b>` : '')
     + (NIV.elec.esp ? ` · <b>${esc(ENT.porEsp[NIV.elec.esp].n)}</b>` : ''));
@@ -6687,7 +6723,10 @@ function aplicarNivel(){
 ECAR.forEach(([k,id])=>{
   const n = $('#'+id);
   if(n) n.addEventListener('input', ()=>{
-    if(entEditando) entDe(entEditando).stats[k] = Math.max(1, Math.min(30, +n.value||10));
+    if(entEditando){
+      entDe(entEditando).stats[k] = Math.max(1, Math.min(30, +n.value||10));
+      if(k === 'con') fijarPV(entEditando);    // la CON mueve la vida al instante
+    }
     pintarEnt();
   });
 });
@@ -6794,6 +6833,7 @@ function guardarFichaEnt(){
   f.nivel = en.nivel;
   f.clase = en.senda ? ENT.porSenda[en.senda].n : f.clase;
   f.origen = en.origen ? ENT.porOrigen[en.origen].n : f.origen;
+  fijarPV(f);                     // la vida sale del nivel y de la CON, siempre
   const t = S.tokens.find(x=>x.id===f.tokenId);
   if(t){ t.nombre = f.nombre; t.nivel = en.nivel;
          t.stats = Object.assign({}, en.stats); }
@@ -6902,15 +6942,19 @@ function aplicarDerivados(t){
   const d = derivados(f, t);
   const abierto = !!($('#dLlave') && $('#dLlave').checked);
   if($('#dNivel')) $('#dNivel').value = d.nivel;
-  if($('#dPvMax') && d.pvMax) $('#dPvMax').value = d.pvMax;
+  if(d.pvMax){
+    fijarPV(f);                                   // deja la ficha al día, no solo la casilla
+    if($('#dPvMax')) $('#dPvMax').value = f.pvMax;
+    if($('#dPv') && document.activeElement !== $('#dPv')) $('#dPv').value = f.pv;
+  }
   if($('#dIni')) $('#dIni').value = d.ini;
   campos.forEach(n=>{ if(n){ n.readOnly = !abierto; n.classList.toggle('derivado', !abierto); } });
   if(fila) fila.style.display = soyDM ? 'flex' : 'none';
   if(nota) nota.innerHTML = d.esPk
-    ? `Calculados: nivel por experiencia · PS máximos ${d.dado?`(${d.dado} de ${esc((f.especie||''))}`:''}`
+    ? `Calculados: nivel por experiencia · PG/PS máximos ${d.dado?`(${d.dado} de ${esc((f.especie||''))}`:''}`
       + `${d.dado?' + CON)':''} · iniciativa = mod. DES`
       + (d.ca ? ` · CA base ${d.ca}` : '')
-    : `Calculados: nivel por experiencia · PS máximos (${d.dado} + CON por nivel) · iniciativa = mod. DES`;
+    : `Calculados: nivel por experiencia · PG/PS máximos (${d.dado} + mod. CON por nivel) · iniciativa = mod. DES`;
 }
 if($('#dLlave')) $('#dLlave').addEventListener('change', ()=>{ if(editando) aplicarDerivados(editando); });
 /* ---------- experiencia dentro del editor de ficha ---------- */
