@@ -670,6 +670,13 @@ html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
   text-align:inherit;-webkit-appearance:none;appearance:none}
 #version:hover{text-decoration:underline}
 #version:focus-visible{outline:2px solid var(--titulo);outline-offset:2px}
+.expcab{display:grid;gap:5px;margin-top:8px}
+.expsolo{display:flex;align-items:center;gap:6px;font-family:'Silkscreen',monospace;
+  font-size:8px;color:var(--titulo);cursor:pointer;margin:0}
+#expCuenta{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
+.expgrupo{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);
+  margin:4px 0 1px;letter-spacing:.5px}
+.expfila.fuera{opacity:.55}
 .expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
   border-radius:3px;overflow:hidden;margin-bottom:6px}
 .expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
@@ -1163,7 +1170,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v20 · caché</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v21 · reparto</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1244,6 +1251,15 @@ footer code,footer b{color:#fff}
         <option value="todos">Dividido entre los marcados</option>
         <option value="uno">Completo a cada marcado</option>
       </select>
+      <div class="expcab">
+        <label class="expsolo"><input type="checkbox" id="expSoloAqui" checked>
+          SOLO LOS DE ESTE ESCENARIO</label>
+        <div class="fila" style="margin:0">
+          <button class="bt" id="expTodos" style="font-size:8px;flex:1">MARCAR TODOS</button>
+          <button class="bt" id="expNinguno" style="font-size:8px;flex:1">DESMARCAR TODOS</button>
+        </div>
+        <span id="expCuenta"></span>
+      </div>
       <div id="expLista" class="expfilas" style="margin-top:8px"></div>
       <div class="fila"><button class="bt rosa" id="expRepartir" style="flex:1">REPARTIR</button></div>
       <details style="margin-top:8px"><summary style="font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);cursor:pointer;padding:5px 0">¿CÓMO FUNCIONA LA EXPERIENCIA?</summary>
@@ -2031,7 +2047,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v20';
+const VERSION = 'v21';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -3081,6 +3097,7 @@ function irAlEscenario(n){
   // de que el guardado en la base llegue a tiempo.
   if(soyDM && canal) canal.send({type:'broadcast', event:'op',
     payload:{tipo:'escenario', dato:{nombre:n}, de:yo}});
+  document.dispatchEvent(new CustomEvent('nubia:escenario'));
   if((S.objetos||[]).includes('mapa')) abrirMapaN(true);
 }
 $('#traerJugadoresPokemon').onclick = ()=>{
@@ -6464,8 +6481,30 @@ document.addEventListener('click', e=>{
 
 
 /* ---------- calculadora de experiencia del director ---------- */
-function quienRecibeExp(){
-  return (S.fichas||[]).filter(f=>llevaExp(f) && !f.esNpcFicha);
+/* Quién puede recibir experiencia. Deja fuera a los NPC por tres caminos:
+   los marcados como tales, los que son plantilla del director, y los que
+   cuelgan de un NPC a través de su pieza en el tablero. */
+function esDeNpc(f){
+  if(!f) return true;
+  if(f.esNpcFicha || f.npc || f.esNpc) return true;
+  const t = (S.tokens||[]).find(x=>x.id===f.tokenId)
+         || Object.values(S.piezas||{}).flat().find(x=>x && x.id===f.tokenId);
+  if(t && (t.npc || t.npcPk)) return true;
+  // Sin dueño y sin jugador, es cosa del director: no es de nadie en la mesa.
+  if(!f.especie && !f.jugador && !f.dueno) return true;
+  if(f.especie && !f.dueno && !f.jugador){
+    return !(t && (t.dueno || t.pk));
+  }
+  return false;
+}
+function estaEnEsteEscenario(f){
+  if(!f.tokenId) return false;
+  return (S.tokens||[]).some(t=>t.id === f.tokenId);
+}
+function quienRecibeExp(soloAqui){
+  const todas = (S.fichas||[]).filter(f=>llevaExp(f) && !esDeNpc(f));
+  if(!soloAqui) return todas;
+  return todas.filter(estaEnEsteEscenario);
 }
 function pintarCalcExp(){
   const c = $('#expCalc'); if(!c) return;
@@ -6486,27 +6525,75 @@ function pintarCalcExp(){
     c.dataset.total = String(total);
   }
   pintarListaExp();
+  actualizarCuentaExp(0, !!($('#expSoloAqui') && $('#expSoloAqui').checked));
 }
 function pintarListaExp(){
   const c = $('#expLista'); if(!c) return;
-  const lista = quienRecibeExp();
-  if(!lista.length){ c.innerHTML = '<p class="nota">No hay fichas de jugador ni de Pokémon en la mesa.</p>'; return; }
-  c.innerHTML = lista.map(f=>{
+  const soloAqui = !!($('#expSoloAqui') && $('#expSoloAqui').checked);
+  const marcadas = new Set($$('#expLista [data-expfi]:checked').map(x=>x.dataset.expfi));
+  const primeraVez = !c.dataset.pintado;
+  const lista = quienRecibeExp(soloAqui);
+  const fuera = quienRecibeExp(false).length - lista.length;
+
+  if(!lista.length){
+    c.innerHTML = `<p class="nota">${soloAqui
+      ? 'Nadie de los jugadores está en <b>' + esc(S.nombreMapa||'este escenario') + '</b>.'
+        + (fuera ? ' Hay ' + fuera + ' en otros escenarios: desmarca el filtro para verlos.' : '')
+      : 'No hay fichas de jugador ni de Pokémon en la mesa.'}</p>`;
+    if($('#expCuenta')) $('#expCuenta').textContent = '';
+    c.dataset.pintado = '1';
+    return;
+  }
+  const fila = f=>{
     const nv = f.ent ? f.ent.nivel : (f.nivel || 1);
     const exp = expDe(f), falta = expQueFalta(exp, nv);
     const puede = nivelPorExp(exp) > nv;
-    return `<label class="expfila">
+    const aqui = estaEnEsteEscenario(f);
+    const marcado = primeraVez ? aqui : marcadas.has(f.id);
+    return `<label class="expfila${aqui?'':' fuera'}">
       <span><b>${esc(f.nombre||'—')}</b><br>${f.especie?esc(f.especie)+' · ':''}nivel ${nv} · ${fmtExp(exp)} EXP`
       + (nv>=20 ? ' · máximo' : ` · faltan ${fmtExp(falta)}`)
-      + (puede ? ' · <b>puede subir</b>' : '') + `</span>
-      <input type="checkbox" data-expfi="${f.id}" checked>
+      + (puede ? ' · <b>puede subir</b>' : '')
+      + (aqui ? '' : ' · <i>en otro escenario</i>') + `</span>
+      <input type="checkbox" data-expfi="${f.id}"${marcado?' checked':''}>
     </label>`;
-  }).join('');
+  };
+  const ents = lista.filter(f=>!f.especie), pks = lista.filter(f=>f.especie);
+  c.innerHTML = (ents.length ? '<div class="expgrupo">ENTRENADORES</div>' + ents.map(fila).join('') : '')
+              + (pks.length  ? '<div class="expgrupo">POKÉMON</div>'      + pks.map(fila).join('')  : '');
+  c.dataset.pintado = '1';
+  actualizarCuentaExp(fuera, soloAqui);
+}
+function actualizarCuentaExp(fuera, soloAqui){
+  const n = $$('#expLista [data-expfi]:checked').length;
+  const tot = $$('#expLista [data-expfi]').length;
+  const total = +($('#expCalc') && $('#expCalc').dataset.total || 0);
+  const dividir = $('#expEntre') && $('#expEntre').value === 'todos';
+  const cada = (n && total) ? (dividir ? Math.floor(total / n) : total) : 0;
+  if($('#expCuenta')) $('#expCuenta').innerHTML =
+      `<b>${n}</b> de ${tot} marcadas`
+    + (cada ? ` · <b>${fmtExp(cada)} EXP</b> a cada una` : '')
+    + (soloAqui && fuera ? ` · ${fuera} fuera de este escenario` : '');
 }
 setTimeout(()=>{ if($('#expLista')) pintarCalcExp(); }, 1500);
+if($('#expSoloAqui')) $('#expSoloAqui').addEventListener('change', ()=>{
+  const c = $('#expLista'); if(c) delete c.dataset.pintado;   // se vuelve a marcar por escenario
+  pintarListaExp();
+});
+if($('#expTodos'))   $('#expTodos').onclick   = ()=>{
+  $$('#expLista [data-expfi]').forEach(x=>x.checked = true);  actualizarCuentaExp(0, false); };
+if($('#expNinguno')) $('#expNinguno').onclick = ()=>{
+  $$('#expLista [data-expfi]').forEach(x=>x.checked = false); actualizarCuentaExp(0, false); };
+document.addEventListener('change', e=>{
+  if(e.target.matches('#expLista [data-expfi]')) actualizarCuentaExp(0, false);
+});
+/* Al cambiar de escenario la lista se rehace sola. */
+document.addEventListener('nubia:escenario', ()=>{
+  const c = $('#expLista'); if(c){ delete c.dataset.pintado; pintarListaExp(); }
+});
 if($('#expEsp')) $('#expEsp').addEventListener('input', pintarCalcExp);
 if($('#expNiv')) $('#expNiv').addEventListener('input', pintarCalcExp);
-if($('#expEntre')) $('#expEntre').addEventListener('change', pintarListaExp);
+if($('#expEntre')) $('#expEntre').addEventListener('change', ()=>actualizarCuentaExp(0, false));
 if($('#expRepartir')) $('#expRepartir').onclick = ()=>{
   const total = +($('#expCalc').dataset.total || 0);
   if(!total){ alert('Primero calcula la experiencia: escribe la especie derrotada y su nivel.'); return; }
