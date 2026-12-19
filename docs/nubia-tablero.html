@@ -566,6 +566,78 @@ body.herr-abierta #cajonHerr{display:flex;transform:none}
   background:color-mix(in srgb, var(--mt) 14%, transparent)}
 .movs2 button[data-tp]:focus-visible,.movbt button[data-tp]:focus-visible{
   outline:2px solid var(--mt);outline-offset:1px}
+/* ---- ficha de entrenador: dos columnas ---- */
+#dlgEnt{max-width:1020px;width:94vw}
+#dlgEnt .cab,#dlgNiv .cab{display:flex;align-items:center;gap:10px}
+#dlgEnt .cab .x,#dlgNiv .cab .x{margin-left:auto}
+.entwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;
+  align-items:start;margin-bottom:10px}
+@media(max-width:860px){.entwrap{grid-template-columns:1fr}}
+.entcol{min-width:0}
+.entder{border-left:2px solid var(--borde);padding-left:14px}
+@media(max-width:860px){.entder{border-left:0;padding-left:0;border-top:2px solid var(--borde);padding-top:12px}}
+.entpanel{max-height:46vh;overflow:auto;padding-right:4px}
+.entpanel h4{font-family:'Silkscreen',monospace;font-size:10px;color:var(--titulo);
+  margin:12px 0 4px;letter-spacing:.5px}
+.entpanel h4:first-child{margin-top:4px}
+.rasgo{border:2px solid var(--borde);background:var(--arena-hueso);padding:7px 9px;
+  margin-bottom:6px;border-radius:3px}
+.rasgo .rt{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);
+  display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rasgo .rn{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);white-space:nowrap}
+.rasgo p{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt);margin:4px 0 0;line-height:1.35}
+.rasgo p+p{margin-top:5px}
+.rasgo.futuro{opacity:.5}
+.rasgo details{margin-top:5px}
+.rasgo summary{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);cursor:pointer}
+.rasgo details p{font-size:11px;color:var(--txt-2);font-style:italic}
+.etqent{font-family:'Silkscreen',monospace;font-size:7px;padding:1px 4px;border-radius:2px;
+  background:var(--tinta);color:#fff;vertical-align:middle;margin-left:3px}
+html[data-tema="oscuro"] .etqent{background:var(--p-claro);color:#0B2340}
+.espgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px;margin-bottom:8px}
+.espgrid button{font-family:'Silkscreen',monospace;font-size:8px;padding:5px 4px;
+  border:2px solid var(--borde);background:var(--arena-hueso);color:var(--txt);cursor:pointer;
+  border-radius:3px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.espgrid button .tp{font-size:7px;color:var(--txt-2);display:inline-flex;align-items:center;gap:3px}
+.espgrid button .tp::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--tc);border:1px solid var(--tinta);flex:0 0 auto}
+.espgrid button[aria-pressed="true"]{border-color:var(--titulo);box-shadow:inset 0 0 0 1px var(--titulo)}
+.espgrid button:disabled{opacity:.4;cursor:not-allowed}
+.entres{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.entres div{border:2px solid var(--borde);background:var(--arena);padding:5px;text-align:center;border-radius:3px}
+.entres b{display:block;font-family:'Silkscreen',monospace;font-size:13px;color:var(--titulo)}
+.entres span{font-family:'Silkscreen',monospace;font-size:7px;color:var(--txt-2)}
+.entpie{justify-content:flex-end;flex-wrap:wrap}
+.tablaniv{width:100%;border-collapse:collapse;font-family:'Alegreya Sans',sans-serif;font-size:11px}
+.tablaniv th{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);
+  text-align:left;padding:3px 5px;border-bottom:2px solid var(--borde)}
+.tablaniv td{padding:3px 5px;border-bottom:1px solid var(--borde);color:var(--txt)}
+.tablaniv tr.aqui td{background:var(--arena);font-weight:bold;color:var(--titulo)}
+.tablaniv tr.pasado td{color:var(--txt-2)}
+/* ---- asistente de nivel ---- */
+#dlgNiv{max-width:620px;width:92vw}
+.nivpasos{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.nivpasos span{font-family:'Silkscreen',monospace;font-size:8px;padding:3px 7px;border-radius:3px;
+  border:2px solid var(--borde);background:var(--arena-hueso);color:var(--txt-2)}
+.nivpasos span.ahora{border-color:var(--titulo);color:var(--titulo);background:var(--arena)}
+.nivpasos span.hecho{opacity:.55}
+.nivcuerpo{min-height:150px;max-height:52vh;overflow:auto;margin-bottom:10px}
+.nivcuerpo p.exp{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt);margin:0 0 9px;line-height:1.4}
+.nivpick{display:grid;gap:5px;margin-bottom:8px}
+.nivpick button{font-family:'Alegreya Sans',sans-serif;font-size:12px;text-align:left;padding:7px 9px;
+  border:2px solid var(--borde);background:var(--arena-hueso);color:var(--txt);cursor:pointer;border-radius:3px}
+.nivpick button b{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);display:block;margin-bottom:2px}
+.nivpick button[aria-pressed="true"]{border-color:var(--titulo);background:var(--arena)}
+.nivcar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:8px}
+.nivcar div{text-align:center;border:2px solid var(--borde);background:var(--arena-hueso);padding:5px 2px;border-radius:3px}
+.nivcar label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);display:block}
+.nivcar b{font-family:'Silkscreen',monospace;font-size:13px;color:var(--titulo);display:block;margin:2px 0}
+.nivcar .bts{display:flex;gap:2px;justify-content:center}
+.nivcar .bts button{font-family:'Silkscreen',monospace;font-size:9px;width:20px;padding:1px 0;
+  border:2px solid var(--borde);background:var(--arena);color:var(--titulo);cursor:pointer;border-radius:2px}
+.nivcar .bts button:disabled{opacity:.35;cursor:not-allowed}
+.nivsaldo{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);margin-bottom:8px}
+.nivresumen li{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt);margin-bottom:3px}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
 .stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-3);margin:0}
@@ -1025,7 +1097,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v13 · estados</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v14 · entrenador</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1232,6 +1304,8 @@ footer code,footer b{color:#fff}
         <div style="flex:1"><label for="fchIni">INIC.</label><input id="fchIni" type="number" value="0"></div>
       </div>
       <div class="fila"><button class="bt rosa" id="guardarFicha">PUBLICAR EN LA MESA</button></div>
+      <div class="fila"><button class="bt" id="abrirFichaEnt" style="flex:1">FICHA COMPLETA DE ENTRENADOR</button></div>
+      <p class="nota">Clase, origen, senda, especializaciones y subida de nivel. Solo para jugadores: las fichas de Pokémon no la usan.</p>
     </div></details>
 
     <details class="acc" open><summary>ORDEN DE COMBATE</summary><div class="cnt2">
@@ -1485,6 +1559,66 @@ footer code,footer b{color:#fff}
 </dialog>
 
 <!-- ============ DIÁLOGO DE FICHA ============ -->
+
+<!-- ======== FICHA DE ENTRENADOR (solo jugadores) ======== -->
+<dialog id="dlgEnt">
+  <div class="cab">FICHA DE ENTRENADOR<button class="x" id="dEntX" aria-label="Cerrar">✕</button></div>
+  <div class="entwrap">
+    <div class="entcol entizq">
+      <label for="dEntNom">NOMBRE</label>
+      <input id="dEntNom" autocomplete="off">
+      <div class="fila">
+        <div style="flex:1"><label for="dEntNivel">NIVEL</label>
+          <input id="dEntNivel" type="number" min="1" max="20" value="1"></div>
+        <div style="flex:2"><label for="dEntOrigen">ORIGEN</label>
+          <select id="dEntOrigen"></select></div>
+      </div>
+      <p class="nota" id="dEntOrigenD"></p>
+      <label for="dEntSenda">SENDA DE ENTRENADOR</label>
+      <select id="dEntSenda"></select>
+      <p class="nota" id="dEntSendaD"></p>
+      <label>ESPECIALIZACIONES</label>
+      <div id="dEntEsp" class="espgrid"></div>
+      <label>CARACTERÍSTICAS</label>
+      <div class="stats" id="dEntStats">
+        <div><label for="eStr">FUE</label><input id="eStr" type="number" min="1" max="30"><i id="eMStr">+0</i></div>
+        <div><label for="eDex">DES</label><input id="eDex" type="number" min="1" max="30"><i id="eMDex">+0</i></div>
+        <div><label for="eCon">CON</label><input id="eCon" type="number" min="1" max="30"><i id="eMCon">+0</i></div>
+        <div><label for="eInt">INT</label><input id="eInt" type="number" min="1" max="30"><i id="eMInt">+0</i></div>
+        <div><label for="eWis">SAB</label><input id="eWis" type="number" min="1" max="30"><i id="eMWis">+0</i></div>
+        <div><label for="eCha">CAR</label><input id="eCha" type="number" min="1" max="30"><i id="eMCha">+0</i></div>
+      </div>
+      <div class="entres" id="dEntResumen"></div>
+    </div>
+    <div class="entcol entder">
+      <div class="subtabs" id="dEntTabs">
+        <button data-et="rasgos" aria-pressed="true">RASGOS</button>
+        <button data-et="prog" aria-pressed="false">PROGRESIÓN</button>
+      </div>
+      <div id="dEntPanel" class="entpanel"></div>
+    </div>
+  </div>
+  <div class="fila entpie">
+    <button class="bt rosa" id="dEntSubir">SUBIR DE NIVEL</button>
+    <button class="bt" id="dEntDeshacer" disabled>DESHACER</button>
+    <button class="bt" id="dEntGuardar">GUARDAR</button>
+    <button class="bt" id="dEntCerrar">CERRAR</button>
+  </div>
+</dialog>
+
+<!-- ======== ASISTENTE DE SUBIDA DE NIVEL ======== -->
+<dialog id="dlgNiv">
+  <div class="cab" id="dNivTit">SUBIR DE NIVEL<button class="x" id="dNivX" aria-label="Cerrar">✕</button></div>
+  <div class="nivpasos" id="dNivPasos"></div>
+  <div id="dNivCuerpo" class="nivcuerpo"></div>
+  <div class="fila entpie">
+    <button class="bt" id="dNivAtras">◀ ATRÁS</button>
+    <button class="bt" id="dNivReiniciar">REINICIAR</button>
+    <button class="bt" id="dNivCancelar">CANCELAR</button>
+    <button class="bt rosa" id="dNivSig">SIGUIENTE ▶</button>
+  </div>
+</dialog>
+
 <dialog id="dlg">
   <div class="cab" id="dlgTit">EDITAR FICHA</div>
   <div class="cnt">
@@ -1493,6 +1627,10 @@ footer code,footer b{color:#fff}
       <div class="prev" id="dPrev"></div>
       <input id="dImgArch" type="file" accept="image/*">
       <button class="bt" id="dImgQuitar" style="font-size:9px">QUITAR</button>
+    </div>
+    <div class="shinyrow" id="dEntNpcWrap" style="display:none">
+      <label><input type="checkbox" id="dEsEntrenador"> ENTRENADOR POKÉMON</label>
+      <span>Solo una etiqueta: los NPC no llevan ficha de clase ni subida de nivel.</span>
     </div>
     <div class="shinyrow" id="dShinyWrap" style="display:none">
       <label><input type="checkbox" id="dShiny"> VARIOCOLOR · SHINY</label>
@@ -1780,6 +1918,7 @@ const ORDEN = [
 const FILAS_TS = Math.ceil(ORDEN.length / COLS);
 
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W = () => Math.max(...S.filas.map(f=>f.length));
@@ -2299,6 +2438,7 @@ $('#dOk').onclick=()=>{
     n.objeto = esFichaPokemon(t) ? objetoTmp : null;
     n.stats  = leerStats();
     n.shiny  = !!($('#dShiny') && $('#dShiny').checked);
+    n.esEntrenador = !!($('#dEsEntrenador') && $('#dEsEntrenador').checked);
     n.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
     propagarNpc(n);                 // lo que ya está en la mesa se pone al día
     $('#dlg').close(); pintarNpcs(); pintar(); enviar('estado', S);
@@ -3854,7 +3994,8 @@ function pintarNpcs(){
     return `<div class="npc-it" draggable="true" data-npc="${n.id}">
       <div class="av" style="background:${n.color||'#7b5ba6'}">
         ${n.img?`<img src="${n.img}" alt="">`:esc(ini)}</div>
-      <div><b>${esc(n.nombre)}</b><span>${n.especie?esc(n.especie)+' · ':''}Nv ${n.nivel||1} · ${n.pvMax||10} PS${
+      <div><b>${esc(n.nombre)}${n.esEntrenador?' <span class="etqent">ENTRENADOR</span>':''}</b>
+        <span>${n.especie?esc(n.especie)+' · ':''}Nv ${n.nivel||1} · ${n.pvMax||10} PS${
         (n.equipo||[]).length ? ' · '+n.equipo.length+' Pokémon' : ''}</span></div>
       <div class="accs">
         <button data-npcacc="poner" data-id="${n.id}">PONER</button>
@@ -5354,6 +5495,504 @@ async function ponerStatsBase(pk){
 
 
 
+
+/* ===================== FICHA DE ENTRENADOR (Pokémon 5e) =====================
+   Solo afecta a fichas de JUGADOR. Las fichas de Pokémon no pasan por aquí.
+   Datos en poke5e-entrenador.json, al lado del tablero. Si no está, la ficha
+   de entrenador sigue funcionando como antes (PS, máx e iniciativa) y el
+   botón de ficha completa avisa en vez de romperse.
+
+   Pokémon 5e tiene UNA sola clase (Entrenador): no hay multiclase. Lo que se
+   elige es Origen (al crear), Senda (nivel 2) y Especialización (1, 7 y 18).
+*/
+let ENT = null, entPidiendo = null;
+async function cargarENT(){
+  if(ENT) return ENT;
+  if(entPidiendo) return entPidiendo;
+  entPidiendo = (async ()=>{
+    try{
+      const r = await fetch('poke5e-entrenador.json', {cache:'force-cache'});
+      if(!r.ok) throw new Error('sin datos');
+      const d = await r.json();
+      ENT = { ...d, hay:true,
+              porOrigen:Object.fromEntries(d.origenes.map(o=>[o.id,o])),
+              porSenda:Object.fromEntries(d.sendas.map(x=>[x.id,x])),
+              porEsp:Object.fromEntries(d.especializaciones.map(x=>[x.tipo,x])),
+              porNivel:Object.fromEntries(d.niveles.map(x=>[x.nv,x])) };
+    }catch{ ENT = { hay:false, origenes:[], sendas:[], especializaciones:[], niveles:[] }; }
+    return ENT;
+  })();
+  return entPidiendo;
+}
+
+/* Estado de entrenador de una ficha de jugador. Se crea vacío la primera vez. */
+function entDe(f){
+  if(!f) return null;
+  if(!f.ent) f.ent = {
+    nivel: Math.max(1, +f.nivel || 1),
+    origen: null, senda: null, esp: [],          // esp = tipos elegidos
+    stats: { str:10, dex:10, con:10, int:10, wis:10, cha:10 },
+    comps: [], notas: [], hist: []               // hist = instantáneas para deshacer
+  };
+  if(!f.ent.stats) f.ent.stats = { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
+  if(!Array.isArray(f.ent.esp))  f.ent.esp = [];
+  if(!Array.isArray(f.ent.hist)) f.ent.hist = [];
+  if(!Array.isArray(f.ent.comps)) f.ent.comps = [];
+  return f.ent;
+}
+/* Instantánea antes de cualquier cambio irreversible. Se guardan 10. */
+function instantaneaEnt(f, etiqueta){
+  const e = entDe(f); if(!e) return;
+  const copia = JSON.parse(JSON.stringify({ nivel:e.nivel, origen:e.origen, senda:e.senda,
+    esp:e.esp, stats:e.stats, comps:e.comps, notas:e.notas||[] }));
+  e.hist.push({ etq:etiqueta || 'cambio', cuando:Date.now(), estado:copia });
+  if(e.hist.length > 10) e.hist.shift();
+}
+function deshacerEnt(f){
+  const e = entDe(f); if(!e || !e.hist.length) return null;
+  const paso = e.hist.pop();
+  Object.assign(e, JSON.parse(JSON.stringify(paso.estado)));
+  return paso;
+}
+
+/* Cuántas especializaciones corresponden a este nivel: 1, 7 y 18, más la
+   extra del Aficionado en el nivel 2. */
+function cuotaEsp(e){
+  const nv = e.nivel || 1;
+  let n = 1;
+  if(nv >= 7)  n++;
+  if(nv >= 18) n++;
+  if(e.senda === 'hobbyist' && nv >= 2) n++;
+  return n;
+}
+/* PG del entrenador: dado d6 (reglas 2024). Primer nivel el máximo, luego la media. */
+function pgEntrenador(e){
+  const caras = parseInt(String((ENT && ENT.dadoGolpe) || 'd6').replace('d','')) || 6;
+  const con = modStat(e.stats.con);
+  const medio = Math.floor(caras/2) + 1;
+  return Math.max(1, caras + con + (e.nivel - 1) * (medio + con));
+}
+function filaNivel(nv){
+  return (ENT && ENT.porNivel && ENT.porNivel[nv]) || { nv, slots:3, sr:2, r:[] };
+}
+/* Qué toca al pasar de nivel: lo automático y lo que hay que elegir. */
+function loQueTocaEn(nv, e){
+  const fila = filaNivel(nv);
+  const pasos = [];
+  const tiene = x => fila.en.includes(x);
+  if(tiene('Trainer Path'))              pasos.push('senda');
+  if(tiene('Specialization'))            pasos.push('esp');
+  if(tiene('Ability Score Improvement')) pasos.push('car');
+  if(tiene('Trainer Path Feature'))      pasos.push('rasgo');
+  return { fila, pasos };
+}
+
+/* ---------- pintar la ficha de entrenador ---------- */
+let entEditando = null, entTab = 'rasgos';
+const ECAR = [['str','eStr','eMStr'],['dex','eDex','eMDex'],['con','eCon','eMCon'],
+              ['int','eInt','eMInt'],['wis','eWis','eMWis'],['cha','eCha','eMCha']];
+
+async function abrirFichaEnt(f){
+  await cargarENT();
+  if(!ENT.hay){
+    alert('No se encontró poke5e-entrenador.json junto al tablero.\n\n'
+        + 'Súbelo a la misma carpeta y ábrelo por https. '
+        + 'Mientras tanto la ficha sigue funcionando con PS, máximo e iniciativa.');
+    return;
+  }
+  entEditando = f;
+  const e = entDe(f);
+  $('#dEntNom').value = f.nombre || '';
+  $('#dEntNivel').value = e.nivel;
+
+  $('#dEntOrigen').innerHTML = '<option value="">— sin origen —</option>'
+    + ENT.origenes.map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('');
+  $('#dEntOrigen').value = e.origen || '';
+
+  const bloqueada = e.nivel < 2;
+  $('#dEntSenda').innerHTML = '<option value="">'
+    + (bloqueada ? '— se elige en el nivel 2 —' : '— sin senda —') + '</option>'
+    + ENT.sendas.map(x=>`<option value="${x.id}">${esc(x.n)}${x.sup?' (suplemento)':''}</option>`).join('');
+  $('#dEntSenda').value = e.senda || '';
+  $('#dEntSenda').disabled = bloqueada;
+
+  ECAR.forEach(([k,id])=>{ $('#'+id).value = e.stats[k]; });
+  pintarEnt();
+  $('#dlgEnt').showModal();
+}
+
+function pintarEnt(){
+  const f = entEditando; if(!f) return;
+  const e = entDe(f);
+  ECAR.forEach(([k,id,mid])=>{ $('#'+mid).textContent = signo(modStat($('#'+id).value)); });
+
+  const org = e.origen ? ENT.porOrigen[e.origen] : null;
+  $('#dEntOrigenD').textContent = org ? org.d : 'El origen da subida de características, una competencia, una dote y lenguas.';
+  const snd = e.senda ? ENT.porSenda[e.senda] : null;
+  $('#dEntSendaD').textContent = snd
+    ? (snd.rec ? `Recurso: ${snd.rec.n} (desde nivel ${snd.rec.desde}, ${snd.rec.max}).` : 'Sin recurso propio.')
+    : (e.nivel < 2 ? 'La senda se elige al llegar al nivel 2.' : 'Elige una senda: marca tus rasgos de los niveles 2, 5, 9 y 15.');
+
+  // especializaciones
+  const cuota = cuotaEsp(e);
+  $('#dEntEsp').innerHTML = ENT.especializaciones.map(x=>{
+    const on = e.esp.includes(x.tipo);
+    const lleno = !on && e.esp.length >= cuota;
+    const col = COLTIPO[x.tipo] || '#3566AB';
+    return `<button type="button" data-esp="${x.tipo}" aria-pressed="${on}" ${lleno?'disabled':''}
+      title="${esc(x.ef.map(y=>y.d).join(' '))}">
+      <span class="tp" style="--tc:${col}">${esc(NOMTIPO[x.tipo]||x.tipo)}</span>
+      ${esc(x.n)}</button>`;
+  }).join('');
+
+  const fila = filaNivel(e.nivel);
+  const pg = pgEntrenador(e);
+  $('#dEntResumen').innerHTML =
+     `<div><b>${signo(competenciaP5E(e.nivel))}</b><span>COMPETENCIA</span></div>`
+   + `<div><b>${pg}</b><span>PG MÁXIMOS</span></div>`
+   + `<div><b>${fila.slots}</b><span>POKÉSLOTS</span></div>`
+   + `<div><b>${fila.sr}</b><span>SR MÁXIMO</span></div>`
+   + `<div><b>${e.esp.length}/${cuota}</b><span>ESPECIALIZ.</span></div>`
+   + `<div><b>${ENT.dadoGolpe||'d6'}</b><span>DADO DE GOLPE</span></div>`;
+
+  $('#dEntSubir').disabled = e.nivel >= 20;
+  $('#dEntSubir').textContent = e.nivel >= 20 ? 'NIVEL MÁXIMO' : 'SUBIR DE NIVEL';
+  $('#dEntDeshacer').disabled = !e.hist.length;
+  $('#dEntDeshacer').textContent = e.hist.length
+    ? 'DESHACER · ' + e.hist[e.hist.length-1].etq.toUpperCase() : 'DESHACER';
+  pintarPanelEnt();
+}
+
+function bloqueRasgo(titulo, nivelTxt, parrafos, original, futuro){
+  return `<div class="rasgo${futuro?' futuro':''}">
+    <div class="rt"><span>${esc(titulo)}</span><span class="rn">${esc(nivelTxt||'')}</span></div>
+    ${parrafos.map(p=>`<p>${marcarTexto(p)}</p>`).join('')}
+    ${original && original.length ? `<details><summary>VER ORIGINAL EN INGLÉS</summary>
+      ${original.map(p=>`<p>${esc(p)}</p>`).join('')}</details>` : ''}
+  </div>`;
+}
+/* Negritas con **…** y poco más: el texto viene de datos, no de HTML. */
+function marcarTexto(t){
+  return esc(String(t||'')).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+}
+
+function pintarPanelEnt(){
+  const f = entEditando; if(!f) return;
+  const e = entDe(f), c = $('#dEntPanel');
+  $$('#dEntTabs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.et===entTab)));
+
+  if(entTab === 'prog'){
+    c.innerHTML = `<table class="tablaniv"><thead><tr>
+      <th>NV</th><th>COMP</th><th>SLOTS</th><th>SR</th><th>RASGOS</th></tr></thead><tbody>`
+      + ENT.niveles.map(n=>`<tr class="${n.nv===e.nivel?'aqui':(n.nv<e.nivel?'pasado':'')}">
+          <td>${n.nv}</td><td>${signo(competenciaP5E(n.nv))}</td><td>${n.slots}</td>
+          <td>${n.sr}</td><td>${esc(n.r.join(' · '))}</td></tr>`).join('')
+      + '</tbody></table>';
+    return;
+  }
+
+  const h = [];
+  const org = e.origen ? ENT.porOrigen[e.origen] : null;
+  h.push('<h4>ORIGEN</h4>');
+  if(org){
+    h.push(bloqueRasgo(org.car.n, org.car.libres ? 'dos a elegir'
+          : org.car.v.map(x=>(CARACS.find(y=>y[0]===x)||[,x])[1]).join(' y '), [org.car.d]));
+    h.push(bloqueRasgo(org.comp.n, org.comp.v.join(', '), [org.comp.d]));
+    h.push(bloqueRasgo(org.dote.n, 'dote', [org.dote.d], [org.dote.en]));
+    h.push(bloqueRasgo('Lenguas', '', [org.lenguas.join(', ')]));
+  } else h.push('<div class="rasgo"><p>Sin origen elegido.</p></div>');
+
+  h.push('<h4>SENDA DE ENTRENADOR</h4>');
+  const snd = e.senda ? ENT.porSenda[e.senda] : null;
+  if(snd){
+    if(snd.rec) h.push(bloqueRasgo(snd.rec.n, 'recurso · desde nivel '+snd.rec.desde, [snd.rec.max]));
+    [2,5,9,15].forEach(nv=>{
+      const r = snd.r[String(nv)];
+      h.push(bloqueRasgo(r.n, 'nivel '+nv, r.d, r.en, e.nivel < nv));
+    });
+  } else h.push(`<div class="rasgo"><p>${e.nivel<2
+      ? 'La senda se elige al llegar al nivel 2.' : 'Sin senda elegida.'}</p></div>`);
+
+  h.push('<h4>ESPECIALIZACIONES</h4>');
+  if(e.esp.length){
+    e.esp.forEach(t=>{
+      const x = ENT.porEsp[t];
+      if(x) h.push(bloqueRasgo(x.n, NOMTIPO[t]||t, x.ef.map(y=>y.d)));
+    });
+  } else h.push('<div class="rasgo"><p>Ninguna elegida todavía.</p></div>');
+
+  if((e.notas||[]).length){
+    h.push('<h4>ANOTACIONES DE SUBIDA</h4>');
+    h.push('<div class="rasgo"><ul class="nivresumen">'
+      + e.notas.map(n=>`<li>${marcarTexto(n)}</li>`).join('') + '</ul></div>');
+  }
+  c.innerHTML = h.join('');
+}
+
+
+/* ---------- asistente de subida de nivel ----------
+   Trabaja sobre una copia; nada toca la ficha hasta pulsar APLICAR.
+   Atrás, Cancelar y Reiniciar están siempre disponibles. */
+let NIV = null;
+
+function abrirAsistenteNivel(f){
+  const e = entDe(f);
+  if(e.nivel >= 20){ alert('Ya estás en el nivel máximo (20).'); return; }
+  const destino = e.nivel + 1;
+  const { fila, pasos } = loQueTocaEn(destino, e);
+
+  const lista = [];
+  lista.push({ k:'intro', t:'RESUMEN' });
+  if(pasos.includes('senda')) lista.push({ k:'senda', t:'SENDA' });
+  if(pasos.includes('esp'))   lista.push({ k:'esp',   t:'ESPECIALIZACIÓN' });
+  if(pasos.includes('car'))   lista.push({ k:'car',   t:'CARACTERÍSTICAS' });
+  if(pasos.includes('rasgo')) lista.push({ k:'rasgo', t:'RASGO DE SENDA' });
+  lista.push({ k:'fin', t:'CONFIRMAR' });
+
+  NIV = { f, destino, fila, pasos:lista, i:0,
+          elec:{ senda:e.senda || null, esp:null, car:{}, puntos:2 },
+          inicio:JSON.parse(JSON.stringify({ senda:e.senda, esp:e.esp.slice(), stats:e.stats })) };
+  $('#dNivTit').firstChild.textContent = `SUBIR AL NIVEL ${destino}`;
+  pintarAsistente();
+  $('#dlgNiv').showModal();
+}
+
+function reiniciarAsistente(){
+  if(!NIV) return;
+  const e = entDe(NIV.f);
+  NIV.i = 0;
+  NIV.elec = { senda:NIV.inicio.senda || null, esp:null, car:{}, puntos:2 };
+  pintarAsistente();
+}
+
+function pintarAsistente(){
+  if(!NIV) return;
+  const e = entDe(NIV.f);
+  const paso = NIV.pasos[NIV.i];
+  $('#dNivPasos').innerHTML = NIV.pasos.map((p,i)=>
+    `<span class="${i===NIV.i?'ahora':(i<NIV.i?'hecho':'')}">${esc(p.t)}</span>`).join('');
+
+  const c = $('#dNivCuerpo');
+  if(paso.k === 'intro'){
+    const r = NIV.fila.r.join(' · ') || 'sin rasgos nuevos';
+    c.innerHTML = `<p class="exp">Pasas del nivel <b>${e.nivel}</b> al <b>${NIV.destino}</b>.</p>`
+      + `<div class="rasgo"><div class="rt"><span>Lo que te da este nivel</span>
+          <span class="rn">nivel ${NIV.destino}</span></div><p>${esc(r)}</p></div>`
+      + `<div class="rasgo"><div class="rt"><span>Automático</span><span class="rn">sin elegir</span></div>
+          <p>Competencia <b>${signo(competenciaP5E(NIV.destino))}</b> ·
+             Pokéslots <b>${NIV.fila.slots}</b> ·
+             SR máximo <b>${NIV.fila.sr}</b> ·
+             PG máximos <b>${pgEntrenador({...e, nivel:NIV.destino})}</b></p></div>`
+      + (NIV.pasos.length > 2
+          ? `<p class="exp">Hay ${NIV.pasos.length-2} decisión(es) que tomar. Puedes volver atrás en cualquier momento.</p>`
+          : `<p class="exp">Este nivel no exige ninguna decisión.</p>`);
+  }
+  else if(paso.k === 'senda'){
+    c.innerHTML = `<p class="exp">En el nivel 2 eliges tu <b>Senda de Entrenador</b>. Marca tus rasgos de los niveles 2, 5, 9 y 15. Pokémon 5e tiene una sola clase, así que esta elección es el equivalente a una subclase y no se puede combinar con otra.</p>`
+      + `<div class="nivpick">` + ENT.sendas.map(x=>
+          `<button type="button" data-nsenda="${x.id}" aria-pressed="${NIV.elec.senda===x.id}">
+            <b>${esc(x.n)}${x.sup?' · suplemento':''}</b>${esc(x.r['2'].d[0])}</button>`).join('')
+      + `</div>`;
+  }
+  else if(paso.k === 'esp'){
+    const yaTiene = e.esp;
+    c.innerHTML = `<p class="exp">Elige una <b>Especialización</b> nueva. Cada una va ligada a un tipo y te da una subida de característica o una competencia.</p>`
+      + `<div class="espgrid">` + ENT.especializaciones.map(x=>{
+          const tenida = yaTiene.includes(x.tipo);
+          const col = COLTIPO[x.tipo] || '#3566AB';
+          return `<button type="button" data-nesp="${x.tipo}" ${tenida?'disabled':''}
+            aria-pressed="${NIV.elec.esp===x.tipo}" title="${esc(x.ef.map(y=>y.d).join(' '))}">
+            <span class="tp" style="--tc:${col}">${esc(NOMTIPO[x.tipo]||x.tipo)}</span>
+            ${esc(x.n)}${tenida?' ✓':''}</button>`; }).join('')
+      + `</div>`
+      + (NIV.elec.esp ? `<div class="rasgo"><p>${esc(ENT.porEsp[NIV.elec.esp].ef.map(y=>y.d).join(' '))}</p></div>` : '');
+  }
+  else if(paso.k === 'car'){
+    const base = e.stats;
+    c.innerHTML = `<p class="exp">Mejora de características: reparte <b>2 puntos</b>, en una sola característica o en dos distintas. El máximo es 20.</p>`
+      + `<div class="nivsaldo">PUNTOS SIN REPARTIR: ${NIV.elec.puntos}</div>`
+      + `<div class="nivcar">` + CARACS.map(([k,etq])=>{
+          const sube = NIV.elec.car[k] || 0;
+          const val = base[k] + sube;
+          return `<div><label>${etq}</label><b>${val}${sube?` <small>+${sube}</small>`:''}</b>
+            <div class="bts">
+              <button type="button" data-ncar="-${k}" ${sube<=0?'disabled':''}>−</button>
+              <button type="button" data-ncar="+${k}" ${(NIV.elec.puntos<=0||val>=20)?'disabled':''}>+</button>
+            </div></div>`; }).join('')
+      + `</div>`;
+  }
+  else if(paso.k === 'rasgo'){
+    const snd = (NIV.elec.senda && ENT.porSenda[NIV.elec.senda]) || null;
+    if(!snd){
+      c.innerHTML = `<p class="exp">Este nivel te da un rasgo de senda, pero todavía no has elegido senda. Elígela en la ficha y el rasgo aparecerá solo.</p>`;
+    } else {
+      const r = snd.r[String(NIV.destino)];
+      c.innerHTML = `<p class="exp">Tu senda <b>${esc(snd.n)}</b> te da este rasgo. Es automático, no hay nada que elegir.</p>`
+        + bloqueRasgo(r.n, 'nivel '+NIV.destino, r.d, r.en);
+    }
+  }
+  else if(paso.k === 'fin'){
+    const l = [];
+    l.push(`Nivel <b>${e.nivel}</b> → <b>${NIV.destino}</b>`);
+    l.push(`Competencia <b>${signo(competenciaP5E(NIV.destino))}</b>, pokéslots <b>${NIV.fila.slots}</b>, SR máximo <b>${NIV.fila.sr}</b>`);
+    if(NIV.elec.senda && NIV.elec.senda !== NIV.inicio.senda)
+      l.push(`Senda: <b>${esc(ENT.porSenda[NIV.elec.senda].n)}</b>`);
+    if(NIV.elec.esp)
+      l.push(`Especialización: <b>${esc(ENT.porEsp[NIV.elec.esp].n)}</b> (${esc(NOMTIPO[NIV.elec.esp]||NIV.elec.esp)})`);
+    const subidas = Object.entries(NIV.elec.car).filter(([,v])=>v>0);
+    if(subidas.length) l.push('Características: ' + subidas.map(([k,v])=>
+      `<b>${(CARACS.find(x=>x[0]===k)||[,k])[1]} +${v}</b>`).join(', '));
+    const snd2 = NIV.elec.senda && ENT.porSenda[NIV.elec.senda];
+    if(NIV.pasos.some(p=>p.k==='rasgo') && snd2)
+      l.push(`Rasgo de senda: <b>${esc(snd2.r[String(NIV.destino)].n)}</b>`);
+    if(NIV.elec.puntos > 0 && NIV.pasos.some(p=>p.k==='car'))
+      l.push(`<b>Te quedan ${NIV.elec.puntos} puntos sin repartir.</b> Puedes volver atrás a gastarlos.`);
+    c.innerHTML = `<p class="exp">Esto es lo que se va a aplicar. Nada se ha guardado todavía.</p>`
+      + `<div class="rasgo"><ul class="nivresumen">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  }
+
+  $('#dNivAtras').disabled = NIV.i === 0;
+  $('#dNivSig').textContent = (NIV.i === NIV.pasos.length-1) ? 'APLICAR ✓' : 'SIGUIENTE ▶';
+}
+
+function aplicarNivel(){
+  if(!NIV) return;
+  const f = NIV.f, e = entDe(f);
+  instantaneaEnt(f, 'nivel '+NIV.destino);        // para DESHACER
+  e.nivel = NIV.destino;
+  if(NIV.elec.senda) e.senda = NIV.elec.senda;
+  if(NIV.elec.esp && !e.esp.includes(NIV.elec.esp)) e.esp.push(NIV.elec.esp);
+  Object.entries(NIV.elec.car).forEach(([k,v])=>{
+    if(v>0) e.stats[k] = Math.min(20, (e.stats[k]||10) + v);
+  });
+  e.notas = e.notas || [];
+  const snd = e.senda && ENT.porSenda[e.senda];
+  if(NIV.pasos.some(p=>p.k==='rasgo') && snd)
+    e.notas.push(`Nivel ${NIV.destino}: rasgo **${snd.r[String(NIV.destino)].n}**`);
+  f.nivel = e.nivel;
+  const pgN = pgEntrenador(e);
+  if(f.pvMax){ const d = pgN - f.pvMax; f.pvMax = pgN; f.pv = Math.max(1, (f.pv||0) + Math.max(0,d)); }
+  else { f.pvMax = pgN; f.pv = pgN; }
+  anotar(`<b>${esc(f.nombre||'Entrenador')}</b> sube al <b>nivel ${e.nivel}</b>`
+    + (NIV.elec.senda && NIV.elec.senda!==NIV.inicio.senda ? ` · senda <b>${esc(ENT.porSenda[e.senda].n)}</b>` : '')
+    + (NIV.elec.esp ? ` · <b>${esc(ENT.porEsp[NIV.elec.esp].n)}</b>` : ''));
+  NIV = null;
+  $('#dlgNiv').close();
+  $('#dEntNivel').value = e.nivel;
+  pintarEnt();
+  enviar(soyDM ? 'estado' : 'ficha', soyDM ? S : f);
+  pintar();
+}
+
+
+/* ---------- eventos de la ficha de entrenador ---------- */
+ECAR.forEach(([k,id])=>{
+  const n = $('#'+id);
+  if(n) n.addEventListener('input', ()=>{
+    if(entEditando) entDe(entEditando).stats[k] = Math.max(1, Math.min(30, +n.value||10));
+    pintarEnt();
+  });
+});
+if($('#dEntNivel')) $('#dEntNivel').addEventListener('change', ()=>{
+  if(!entEditando) return;
+  const e = entDe(entEditando);
+  const nuevo = Math.max(1, Math.min(20, +$('#dEntNivel').value||1));
+  if(nuevo !== e.nivel){ instantaneaEnt(entEditando, 'nivel a mano'); e.nivel = nuevo; }
+  $('#dEntNivel').value = nuevo;
+  $('#dEntSenda').disabled = nuevo < 2;
+  pintarEnt();
+});
+if($('#dEntOrigen')) $('#dEntOrigen').addEventListener('change', ()=>{
+  if(!entEditando) return;
+  instantaneaEnt(entEditando, 'origen');
+  entDe(entEditando).origen = $('#dEntOrigen').value || null;
+  pintarEnt();
+});
+if($('#dEntSenda')) $('#dEntSenda').addEventListener('change', ()=>{
+  if(!entEditando) return;
+  instantaneaEnt(entEditando, 'senda');
+  entDe(entEditando).senda = $('#dEntSenda').value || null;
+  pintarEnt();
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('#dEntEsp [data-esp]');
+  if(b && entEditando){
+    const en = entDe(entEditando), t = b.dataset.esp;
+    instantaneaEnt(entEditando, 'especialización');
+    const i = en.esp.indexOf(t);
+    if(i >= 0) en.esp.splice(i,1);
+    else if(en.esp.length < cuotaEsp(en)) en.esp.push(t);
+    pintarEnt();
+    return;
+  }
+  const tb = e.target.closest('#dEntTabs [data-et]');
+  if(tb){ entTab = tb.dataset.et; pintarPanelEnt(); return; }
+  // asistente
+  const sn = e.target.closest('[data-nsenda]');
+  if(sn && NIV){ NIV.elec.senda = sn.dataset.nsenda; pintarAsistente(); return; }
+  const es = e.target.closest('[data-nesp]');
+  if(es && NIV && !es.disabled){ NIV.elec.esp = es.dataset.nesp; pintarAsistente(); return; }
+  const cr = e.target.closest('[data-ncar]');
+  if(cr && NIV){
+    const v = cr.dataset.ncar, k = v.slice(1), signoV = v[0];
+    NIV.elec.car[k] = NIV.elec.car[k] || 0;
+    if(signoV === '+' && NIV.elec.puntos > 0){ NIV.elec.car[k]++; NIV.elec.puntos--; }
+    if(signoV === '-' && NIV.elec.car[k] > 0){ NIV.elec.car[k]--; NIV.elec.puntos++; }
+    pintarAsistente();
+    return;
+  }
+});
+if($('#dEntSubir'))   $('#dEntSubir').onclick   = ()=>{ if(entEditando) abrirAsistenteNivel(entEditando); };
+if($('#abrirFichaEnt')) $('#abrirFichaEnt').onclick = async ()=>{
+  let f = miFicha();
+  if(!f){
+    if(!yo){ alert('Escribe tu nombre arriba antes de abrir la ficha.'); return; }
+    f = { id:id8(), nombre:yo, jugador:yo, dueno:yo, pv:10, pvMax:10, ini:0 };
+    S.fichas.push(f);
+  }
+  await abrirFichaEnt(f);
+};
+if($('#dEntDeshacer'))$('#dEntDeshacer').onclick= ()=>{
+  if(!entEditando) return;
+  const paso = deshacerEnt(entEditando);
+  if(!paso) return;
+  const en = entDe(entEditando);
+  entEditando.nivel = en.nivel;
+  $('#dEntNivel').value = en.nivel;
+  $('#dEntOrigen').value = en.origen || '';
+  $('#dEntSenda').value = en.senda || '';
+  $('#dEntSenda').disabled = en.nivel < 2;
+  ECAR.forEach(([k,id])=>{ $('#'+id).value = en.stats[k]; });
+  anotar(`Se deshizo: ${esc(paso.etq)}`, false);
+  pintarEnt();
+};
+function guardarFichaEnt(){
+  if(!entEditando) return;
+  const f = entEditando, en = entDe(f);
+  f.nombre = $('#dEntNom').value.trim() || f.nombre;
+  f.nivel = en.nivel;
+  f.clase = en.senda ? ENT.porSenda[en.senda].n : f.clase;
+  f.origen = en.origen ? ENT.porOrigen[en.origen].n : f.origen;
+  const t = S.tokens.find(x=>x.id===f.tokenId);
+  if(t){ t.nombre = f.nombre; t.nivel = en.nivel;
+         t.stats = Object.assign({}, en.stats); }
+  enviar(soyDM ? 'estado' : 'ficha', soyDM ? S : f);
+  if(t && !soyDM) enviar('tokenUpd', t);
+  pintar(); pintarPanelFicha && pintarPanelFicha();
+}
+if($('#dEntGuardar')) $('#dEntGuardar').onclick = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
+if($('#dEntCerrar'))  $('#dEntCerrar').onclick  = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
+if($('#dEntX'))       $('#dEntX').onclick       = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
+if($('#dNivAtras'))   $('#dNivAtras').onclick   = ()=>{ if(NIV && NIV.i>0){ NIV.i--; pintarAsistente(); } };
+if($('#dNivSig'))     $('#dNivSig').onclick     = ()=>{
+  if(!NIV) return;
+  if(NIV.i === NIV.pasos.length-1) aplicarNivel();
+  else { NIV.i++; pintarAsistente(); }
+};
+if($('#dNivReiniciar')) $('#dNivReiniciar').onclick = reiniciarAsistente;
+if($('#dNivCancelar'))  $('#dNivCancelar').onclick  = ()=>{ NIV=null; $('#dlgNiv').close(); };
+if($('#dNivX'))         $('#dNivX').onclick         = ()=>{ NIV=null; $('#dlgNiv').close(); };
+
 /* ---------- iconos de los estados alterados ----------
    SVG en línea, sin dependencias ni imágenes externas. Cada uno se dibuja
    en blanco sobre el color del estado, así que se lee a cualquier tamaño. */
@@ -5522,6 +6161,12 @@ function esFichaPokemon(t){
 /* Sólo los Pokémon llevan objeto; los entrenadores y NPC no. */
 function ajustarObjetoYShiny(t){
   const esPk = esFichaPokemon(t);
+  const wN = $('#dEntNpcWrap');
+  if(wN){
+    const esPlantillaNpc = !!(t && t.esNpc) && !esPk;
+    wN.style.display = esPlantillaNpc ? 'flex' : 'none';
+    if(esPlantillaNpc && $('#dEsEntrenador')) $('#dEsEntrenador').checked = !!t.esNpc.esEntrenador;
+  }
   const w = $('#dObjWrap'); if(w) w.style.display = esPk ? '' : 'none';
   const sw = $('#dShinyWrap');
   if(sw){
