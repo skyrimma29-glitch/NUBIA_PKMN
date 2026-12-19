@@ -666,6 +666,10 @@ html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
 #dEntGlosario summary{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);
   cursor:pointer;padding:5px 0}
 #dEntGlosario .rasgo{margin-top:5px}
+#version{cursor:pointer;font:inherit;border:0;background:none;padding:0;color:inherit;
+  text-align:inherit;-webkit-appearance:none;appearance:none}
+#version:hover{text-decoration:underline}
+#version:focus-visible{outline:2px solid var(--titulo);outline-offset:2px}
 .expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
   border-radius:3px;overflow:hidden;margin-bottom:6px}
 .expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
@@ -1159,7 +1163,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v19 · experiencia</div>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v20 · caché</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -2024,6 +2028,10 @@ const FILAS_TS = Math.ceil(ORDEN.length / COLS);
 const recienMovidos = new Map();
 const VENTANA_MOV = 8000;        // ms que se protege una posición propia
 let ultimoAviso = 0;             // cuándo llegó el último aviso de sincronía
+/* La versión manda: los archivos de datos se piden con ella pegada, así que
+   al publicar una versión nueva nadie se queda con los datos viejos en caché.
+   Y pulsando el marcador de versión se fuerza una recarga limpia. */
+const VERSION = 'v20';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -2654,6 +2662,13 @@ $('#dCancel').onclick=()=>$('#dlg').close();
 
 /* Los datos de Poké 5e se piden en segundo plano al abrir, para que la
    primera tirada no tenga que esperar a la descarga. */
+/* Pulsar la versión recarga saltándose la caché. Es la forma de que todos
+   en la mesa pasen a la última sin explicarles atajos de teclado. */
+if($('#version')) $('#version').onclick = ()=>{
+  const u = new URL(location.href);
+  u.searchParams.set('r', Date.now());
+  location.replace(u.toString());
+};
 setTimeout(()=>{ cargarP5E(); }, 1200);
 
 /* ===================== POKÉAPI ===================== */
@@ -5479,7 +5494,7 @@ async function cargarP5E(){
   p5ePidiendo = (async ()=>{
     const vacio = { mov:{}, pkm:{}, porBolsa:{}, porBase:{}, porNombre:{}, hay:false };
     try{
-      const r = await fetch('poke5e-datos.json', {cache:'force-cache'});
+      const r = await fetch('poke5e-datos.json?v=' + VERSION, {cache:'force-cache'});
       if(!r.ok) throw new Error('sin datos');
       const d = await r.json();
       const pkm = d.pokemon || {}, mov = d.movimientos || {};
@@ -5712,7 +5727,7 @@ async function cargarENT(){
   if(entPidiendo) return entPidiendo;
   entPidiendo = (async ()=>{
     try{
-      const r = await fetch('poke5e-entrenador.json', {cache:'force-cache'});
+      const r = await fetch('poke5e-entrenador.json?v=' + VERSION, {cache:'force-cache'});
       if(!r.ok) throw new Error('sin datos');
       const d = await r.json();
       ENT = { ...d, hay:true,
