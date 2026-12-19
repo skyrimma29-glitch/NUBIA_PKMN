@@ -1097,7 +1097,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v15 · sincronía</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v16 · acceso</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1305,7 +1305,8 @@ footer code,footer b{color:#fff}
       </div>
       <div class="fila"><button class="bt rosa" id="guardarFicha">PUBLICAR EN LA MESA</button></div>
       <div class="fila"><button class="bt" id="abrirFichaEnt" style="flex:1">FICHA COMPLETA DE ENTRENADOR</button></div>
-      <p class="nota">Clase, origen, senda, especializaciones y subida de nivel. Solo para jugadores: las fichas de Pokémon no la usan.</p>
+      <p class="nota">Origen, senda, especializaciones y <b>subir de nivel</b>. También se abre desde el editor de tu pieza
+        y desde tu tarjeta del orden de combate. Las fichas de Pokémon no la usan.</p>
     </div></details>
 
     <details class="acc" open><summary>ORDEN DE COMBATE</summary><div class="cnt2">
@@ -1717,6 +1718,7 @@ footer code,footer b{color:#fff}
     <label>CONDICIONES</label>
     <div class="cbox" id="dCond"></div>
     <div class="fila" style="margin-bottom:0">
+      <button class="bt" id="dAbrirEnt" style="display:none;border-color:var(--fucsia);color:var(--fucsia)">FICHA DE ENTRENADOR ▸</button>
       <button class="bt rosa" id="dOk">GUARDAR</button>
       <button class="bt" id="dDel">BORRAR</button>
       <button class="bt" id="dCancel">CERRAR</button>
@@ -2151,6 +2153,9 @@ function dibujarFichas(){
         if(tk) sondearFormas(tk);
         const formasHtml = tk ? `<div class="formas compacta">${construirBotonesForma(tk, true)}</div>` : '';
         return movsHtml + formasHtml; })()}
+      ${(!f.especie && editable) ? `<div class="mini">
+        <button data-entficha="${f.id}" style="border-color:var(--fucsia);color:var(--fucsia)">FICHA DE ENTRENADOR</button>
+      </div>` : ''}
       ${editable?`<div class="mini">
         <button data-h="${f.id}" data-d="-5">−5</button><button data-h="${f.id}" data-d="-1">−1</button>
         <button data-h="${f.id}" data-d="1">+1</button><button data-h="${f.id}" data-d="5">+5</button>
@@ -5959,6 +5964,29 @@ document.addEventListener('click', e=>{
     return;
   }
 });
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-entficha]');
+  if(!b) return;
+  const f = S.fichas.find(x=>x.id === b.dataset.entficha);
+  if(f) await abrirFichaEnt(f);
+});
+if($('#dAbrirEnt')) $('#dAbrirEnt').onclick = async ()=>{
+  const t = editando; if(!t) return;
+  // La ficha de esta pieza, o la del jugador, o una nueva enlazada a ella.
+  let f = S.fichas.find(x=>x.tokenId === t.id && !x.especie);
+  if(!f) f = S.fichas.find(x=>!x.especie && x.dueno && x.dueno === t.dueno && t.dueno);
+  if(!f){
+    f = { id:id8(), tokenId:t.id, nombre:t.nombre || yo || 'Entrenador',
+          jugador:t.dueno || yo, dueno:t.dueno || yo,
+          pv:t.pv || 10, pvMax:t.pvMax || 10, ini:0 };
+    S.fichas.push(f);
+  }
+  if(!f.tokenId) f.tokenId = t.id;
+  if(t.stats && !f.ent) { entDe(f); f.ent.stats = Object.assign({}, t.stats); }
+  if(t.nivel && f.ent && f.ent.nivel < t.nivel) f.ent.nivel = t.nivel;
+  $('#dlg').close();
+  await abrirFichaEnt(f);
+};
 if($('#dEntSubir'))   $('#dEntSubir').onclick   = ()=>{ if(entEditando) abrirAsistenteNivel(entEditando); };
 if($('#abrirFichaEnt')) $('#abrirFichaEnt').onclick = async ()=>{
   let f = miFicha();
@@ -6178,6 +6206,14 @@ function esFichaPokemon(t){
 /* Sólo los Pokémon llevan objeto; los entrenadores y NPC no. */
 function ajustarObjetoYShiny(t){
   const esPk = esFichaPokemon(t);
+  /* Una pieza de entrenador (sin especie y sin ser plantilla de NPC) puede
+     abrir la ficha completa desde aquí: es el camino que la gente encuentra,
+     porque crean la pieza con CREAR FICHA y no por el panel de la derecha. */
+  const bE = $('#dAbrirEnt');
+  if(bE){
+    const esEntrenadorJug = !esPk && !(t && t.esNpc) && !(t && t.esNpcPk) && !(t && t.esPk);
+    bE.style.display = esEntrenadorJug ? '' : 'none';
+  }
   const wN = $('#dEntNpcWrap');
   if(wN){
     const esPlantillaNpc = !!(t && t.esNpc) && !esPk;
