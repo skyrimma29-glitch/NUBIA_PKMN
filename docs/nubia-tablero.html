@@ -1097,7 +1097,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v14 · entrenador</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v15 · sincronía</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1917,6 +1917,13 @@ const ORDEN = [
 ];
 const FILAS_TS = Math.ceil(ORDEN.length / COLS);
 
+/* Posiciones movidas AQUÍ hace poco. Sirven para que un estado que llegue
+   con datos viejos no devuelva la ficha a su sitio anterior. Faltaba
+   declararlo: sin esto, cada arrastre lanzaba ReferenceError justo antes de
+   transmitir el movimiento, y por eso los jugadores no veían nada moverse. */
+const recienMovidos = new Map();
+const VENTANA_MOV = 8000;        // ms que se protege una posición propia
+let ultimoAviso = 0;             // cuándo llegó el último aviso de sincronía
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -2307,7 +2314,12 @@ function terminarArrastre(){
   if(movido){
     t.x=d.x; t.y=d.y;
     recienMovidos.set(t.id, {t:Date.now(), x:t.x, y:t.y});
-    try{ enviar('mover',{id:t.id,x:t.x,y:t.y}); }catch(err){ console.warn('mover', err); }
+    // El movimiento sale YA por el canal: es un mensaje de cien bytes y llega
+    // en un salto. Guardar en la base va aparte y sin avisar a nadie, para que
+    // una relectura posterior no devuelva la ficha a su sitio viejo.
+    try{ enviar('mover',{id:t.id, x:t.x, y:t.y, mapa:S.nombreMapa}); }
+    catch(err){ console.warn('mover', err); }
+    if(soyDM) guardarPartida(true);
   }
   if(redibujoPendiente){ redibujoPendiente=false; pintar(); } else dibujarTokens();
   dibujarAreas();
@@ -3571,14 +3583,19 @@ function escucharPartida(){
     });
 }
 
-function guardarPartida(){
+function guardarPartida(silencioso){
   if(!sb || !partida || !soyDM) return;
+  if(silencioso) guardarCallado = true;
   clearTimeout(guardando);
   guardando = setTimeout(async ()=>{
+    const callado = guardarCallado; guardarCallado = false;
     const { error } = await sb.from('partidas')
       .update({ estado: S, actualizado: new Date().toISOString() })
       .eq('id', partida.id);
     if(error || !canal) return;
+    // En modo callado solo se persiste: el cambio ya viajó por su propio
+    // mensaje y no hace falta que todos relean el estado entero.
+    if(callado) return;
     // Aviso para quien pueda leer la fila…
     canal.send({type:'broadcast', event:'op', payload:{tipo:'sync', dato:null, de:yo}});
     // …y el estado en directo para quien entró por enlace y no es miembro de la partida.
@@ -7323,21 +7340,56 @@ function enviar(tipo,dato){
   catch(err){ console.warn('envío', tipo, err); }
 }
 
-let syncPendiente = null, syncEsperando = false;
+let syncPendiente = null, syncEsperando = false, syncOtraVez = false, guardarCallado = false;
 async function recargarEstado(){
   if(!sb || !partida || soyDM) return;
   if(drag){ syncEsperando = true; return; }        // no interrumpir un arrastre
-  if(syncPendiente) return;                        // una recarga cada vez
+  if(syncPendiente){ syncOtraVez = true; return; }  // se encola, no se tira
   syncPendiente = true;
-  try{ await leerFila(); } finally { syncPendiente = false; }
+  try{ await leerFila(); } finally {
+    syncPendiente = false;
+    if(syncOtraVez){ syncOtraVez = false; setTimeout(recargarEstado, 60); }
+  }
+}
+
+/* Funde un estado que llega de fuera con lo que hay aquí, en vez de
+   reemplazarlo de golpe. Protege dos cosas que antes se perdían:
+     · las posiciones que acabas de mover tú (ventana de 8 s)
+     · tu propia ficha de entrenador, si la que llega no la trae
+   Sin esto, un estado con datos viejos devolvía las fichas a su sitio
+   anterior y borraba el nivel, la senda y las características del jugador. */
+function fusionarEstado(nuevo){
+  const ahora = Date.now();
+  const propias = new Map();
+  for(const [id, m] of recienMovidos){
+    if(ahora - m.t < VENTANA_MOV) propias.set(id, m);
+    else recienMovidos.delete(id);
+  }
+  const miPrev = (S.fichas||[]).find(f=>!f.especie &&
+    (f.jugador===yo || f.dueno===yo || f.nombre===yo));
+  const entPrev = miPrev && miPrev.ent ? JSON.parse(JSON.stringify(miPrev.ent)) : null;
+
+  S = Object.assign({}, S, nuevo);
+  S.areas=S.areas||[]; S.objetos=S.objetos||[]; S.imgs=S.imgs||{};
+  S.piezas=S.piezas||{}; S.equipos=S.equipos||{}; S.npcs=S.npcs||[];
+  S.mochilas=S.mochilas||{}; S.dinero=S.dinero||{}; S.nieblas=S.nieblas||{};
+  S.propios=S.propios||{}; S.encuadres=S.encuadres||{}; S.region=S.region||'nubia';
+
+  if(propias.size && Array.isArray(S.tokens)){
+    S.tokens.forEach(t=>{ const m = propias.get(t.id); if(m){ t.x = m.x; t.y = m.y; } });
+  }
+  if(entPrev){
+    const mia = (S.fichas||[]).find(f=>!f.especie &&
+      (f.jugador===yo || f.dueno===yo || f.nombre===yo));
+    if(mia && !mia.ent) mia.ent = entPrev;
+  }
+  return S;
 }
 async function leerFila(){
   const { data } = await sb.from('partidas').select('estado').eq('id', partida.id).maybeSingle();
   if(!data || !data.estado || !Object.keys(data.estado).length) return;
   const antes = S.nombreMapa;
-  S = Object.assign({}, S, data.estado);
-  S.areas=S.areas||[]; S.objetos=S.objetos||[]; S.imgs=S.imgs||{};
-  S.piezas=S.piezas||{}; S.equipos=S.equipos||{}; S.npcs=S.npcs||[]; S.mochilas=S.mochilas||{}; S.dinero=S.dinero||{}; S.nieblas=S.nieblas||{}; S.propios=S.propios||{}; S.encuadres=S.encuadres||{}; S.region=S.region||'nubia';
+  fusionarEstado(data.estado);
   if(!Array.isArray(S.filas) || !S.filas.length) S.filas = MAPAS.Localidades['Pueblo Fundación'];
   anclarLocal();
   pintar();
@@ -7349,7 +7401,8 @@ function recibir({tipo,dato,de}){
   if(tipo==='hola'){ if(soyDM) enviar('estado',S); return; }
   if(tipo==='estado'){ if(!soyDM){
       const cambio = S.nombreMapa !== dato.nombreMapa;
-      S=dato; S.areas=S.areas||[]; S.objetos=S.objetos||[]; S.imgs=S.imgs||{}; S.piezas=S.piezas||{}; S.equipos=S.equipos||{}; S.npcs=S.npcs||[]; S.mochilas=S.mochilas||{}; S.dinero=S.dinero||{}; S.nieblas=S.nieblas||{}; S.propios=S.propios||{}; S.encuadres=S.encuadres||{}; S.region=S.region||'nubia'; pintar();
+      fusionarEstado(dato);
+      pintar();
       if(cambio && (S.objetos||[]).includes('mapa')) abrirMapaN(true);
     } return; }
   if(tipo==='tirada'){ verTirada(dato,false); return; }
@@ -7362,14 +7415,14 @@ function recibir({tipo,dato,de}){
   }
   if(tipo==='sync'){ ultimoAviso = Date.now(); recargarEstado(); return; }
   if(tipo==='mochila'){ S.mochilas=S.mochilas||{}; S.mochilas[dato.jugador]=dato.datos;
-    pintarMochila(); if(soyDM) enviar('estado',S); return; }
+    pintarMochila(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='nota'){ anotar(dato, false); return; }
   if(tipo==='dueno'){
     const t=S.tokens.find(x=>x.id===dato.tokenId);
     if(t){ t.dueno=dato.dueno; const f=S.fichas.find(x=>x.tokenId===t.id); if(f) f.dueno=dato.dueno; }
-    pintar(); if(soyDM)enviar('estado',S); return; }
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='equipo'){ equipoEscribir(dato.jugador, dato.datos);
-    pintar(); if(soyDM)enviar('estado',S); return; }
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='objeto'){
     S.objetos=S.objetos||[];
     if(!S.objetos.includes(dato)) S.objetos.push(dato);
@@ -7380,24 +7433,30 @@ function recibir({tipo,dato,de}){
   }
   if(tipo==='mapaN'){ abrirMapaN(false); return; }
   if(tipo==='area'){ if(!S.areas.some(a=>a.id===dato.id)) S.areas.push(dato);
-    dibujarAreas(); if(soyDM) enviar('estado',S); return; }
+    dibujarAreas(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='tokenUpd'){
     const i=S.tokens.findIndex(x=>x.id===dato.id);
     if(i>=0) S.tokens[i]=dato; else S.tokens.push(dato);
-    pintar(); if(soyDM) guardarPartida(); return; }
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='mover'){
     const t=S.tokens.find(x=>x.id===dato.id);
-    if(t){ t.x=dato.x; t.y=dato.y; colocarToken(t); }
-    if(soyDM) guardarPartida();     // se guarda sin repintar ni avisar de golpe
+    if(t){
+      t.x=dato.x; t.y=dato.y;
+      // Se recuerda también aquí: si justo después llega un estado con datos
+      // viejos, la ficha no vuelve atrás.
+      recienMovidos.set(t.id, {t:Date.now(), x:t.x, y:t.y});
+      colocarToken(t);
+    }
+    if(soyDM) guardarPartida(true);   // persistir sin obligar a todos a releer
     return; }
   if(tipo==='token'){ if(!S.tokens.some(t=>t.id===dato.id))S.tokens.push(dato);
-    pintar(); if(soyDM)enviar('estado',S); return; }
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='ficha'){ const i=S.fichas.findIndex(f=>f.id===dato.id||(f.nombre===dato.nombre&&!f.especie&&!dato.especie));
-    i>=0?S.fichas[i]=dato:S.fichas.push(dato); pintar(); if(soyDM)enviar('estado',S); }
+    i>=0?S.fichas[i]=dato:S.fichas.push(dato); pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='quitarPieza'){
     S.tokens=S.tokens.filter(t=>t.id!==dato.tokenId);
     const f=S.fichas.find(x=>x.tokenId===dato.tokenId); if(f) f.enIniciativa=false;
-    pintar(); if(soyDM)enviar('estado',S); return; }
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='quitar'){
     S.tokens=S.tokens.filter(t=>t.id!==dato.tokenId);
     S.fichas=S.fichas.filter(f=>f.id!==dato.fichaId);
