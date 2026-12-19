@@ -657,6 +657,10 @@ body.dm .solodm.jugartoggle{display:flex}
 html[data-tema="oscuro"] .sw input:checked+.pista{background:var(--p-claro);border-color:var(--p-claro)}
 html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
 /* ---- tirada de características ---- */
+#dEntGlosario{margin-top:8px}
+#dEntGlosario summary{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);
+  cursor:pointer;padding:5px 0}
+#dEntGlosario .rasgo{margin-top:5px}
 .tirstats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
 .tirstats div{text-align:center;border:2px solid var(--borde);background:var(--arena-hueso);
   padding:6px 2px;border-radius:3px}
@@ -1132,7 +1136,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v17 · panel único</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v18 · glosario</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1343,15 +1347,7 @@ footer code,footer b{color:#fff}
 
   <!-- ================= DERECHA ================= -->
   <div>
-    <details class="acc"><summary>IMPORTAR DESDE POKE5E</summary><div class="cnt2">
-      <label for="fchPoke">ENLACE DE POKE5E</label>
-      <input id="fchPoke" placeholder="https://poke5e.app/trainers/…">
-      <p class="nota" id="fchInfo">Trae nombre, PS, iniciativa y los Pokémon del equipo.</p>
-      <div class="fila" style="display:none">
-        <input id="fchPv" type="number" value="10"><input id="fchPvMax" type="number" value="10"><input id="fchIni" type="number" value="0">
-      </div>
-      <div class="fila"><button class="bt" id="guardarFicha" style="flex:1">IMPORTAR</button></div>
-    </div></details>
+
 
     <details class="acc" open><summary>ORDEN DE COMBATE</summary><div class="cnt2">
       <div class="turnos solodm">
@@ -1638,6 +1634,7 @@ footer code,footer b{color:#fff}
       </div>
       <div id="dEntTirada" style="display:none"></div>
       <div class="entres" id="dEntResumen"></div>
+      <div id="dEntGlosario"></div>
     </div>
     <div class="entcol entder">
       <div class="subtabs" id="dEntTabs">
@@ -2851,7 +2848,7 @@ async function importarFichaPoke5e(valor){
     return null;
   }
 }
-$('#guardarFicha').onclick=async()=>{
+if($('#guardarFicha')) $('#guardarFicha').onclick=async()=>{
   if(!yo){ alert('Escribe tu nombre arriba antes de publicar la ficha.'); return; }
   const b=$('#guardarFicha'), info=$('#fchInfo'), enlace=$('#fchPoke').value.trim();
   b.disabled=true; b.textContent='IMPORTANDO…';
@@ -5800,6 +5797,29 @@ function pintarEnt(){
    + `<div><b>${e.esp.length}/${cuota}</b><span>ESPECIALIZ.</span></div>`
    + `<div><b>${ENT.dadoGolpe||'d6'}</b><span>DADO DE GOLPE</span></div>`;
 
+  const g = $('#dEntGlosario');
+  if(g) g.innerHTML = `<details><summary>¿QUÉ SIGNIFICA CADA DATO?</summary>
+    <div class="rasgo"><div class="rt"><span>PG · Puntos de Golpe</span><span class="rn">tu salud</span></div>
+      <p>Lo que aguantas antes de caer. Son <b>tuyos, no de tus Pokémon</b>: cada Pokémon lleva los suyos.
+         Se calculan con tu <b>dado de golpe</b>, que para el entrenador es <b>${ENT.dadoGolpe||'d6'}</b>
+         en las reglas de 2024: el máximo del dado en el nivel 1, y la media más tu modificador de CON
+         en cada nivel siguiente. Por eso subir CON te da PG en todos los niveles a la vez.</p></div>
+    <div class="rasgo"><div class="rt"><span>SR · Species Rating</span><span class="rn">cuánto te obedecen</span></div>
+      <p>Cada <b>especie</b> de Pokémon tiene el suyo: cuanto más fuerte, más alto.
+         El <b>SR máximo</b> de la tabla es el tope que tu nivel te deja controlar.
+         Un Pokémon con SR por encima de ese tope <b>se niega a salir de su Poké Ball o a obedecer</b>.
+         Sube en los niveles 3, 6, 8, 11, 14 y 17.</p>
+      <p>Tu inicial debe ser un Pokémon <b>sin evolucionar de SR 1/2 o menos</b>.</p>
+      <p><b>El SR no es la dificultad de un encuentro.</b> El propio manual avisa de que SR no equivale
+         al CR de D&amp;D: para medir si un combate es duro se usan los <b>niveles</b>, no el SR.</p></div>
+    <div class="rasgo"><div class="rt"><span>Competencia</span><span class="rn">+2 a +6</span></div>
+      <p>Se suma a lo que sabes hacer. En los Pokémon entra en la tirada de ataque, en la CD de salvación
+         y en el STAB. Sube en los niveles 5, 9, 13 y 17.</p></div>
+    <div class="rasgo"><div class="rt"><span>Pokéslots</span><span class="rn">cuántos llevas</span></div>
+      <p>Pokémon que puedes llevar encima. Empiezas con 3 (tu inicial y dos huecos) y ganas uno más
+         en los niveles 5, 10 y 15.</p></div>
+  </details>`;
+
   $('#dEntSubir').disabled = e.nivel >= 20;
   $('#dEntSubir').textContent = e.nivel >= 20 ? 'NIVEL MÁXIMO' : 'SUBIR DE NIVEL';
   $('#dEntDeshacer').disabled = !e.hist.length;
@@ -6026,12 +6046,24 @@ function pintarAsistente(){
   }
   else if(paso.k === 'car'){
     const base = e.stats;
-    c.innerHTML = `<p class="exp">Mejora de características: reparte <b>2 puntos</b>, en una sola característica o en dos distintas. El máximo es 20.</p>`
+    c.innerHTML = `<p class="exp">Tienes <b>2 puntos</b> para repartir. Hay dos formas de gastarlos:</p>`
+      + `<div class="rasgo"><div class="rt"><span>+2 a una sola</span><span class="rn">especialista</span></div>
+          <p>Los dos puntos a la misma característica. Sube su modificador más deprisa:
+             de 15 a 17 no cambia nada, pero de 16 a 18 te da <b>+1 al modificador</b>.
+             Conviene para la característica que usan tus movimientos.</p></div>`
+      + `<div class="rasgo"><div class="rt"><span>+1 a dos distintas</span><span class="rn">equilibrado</span></div>
+          <p>Un punto a cada una. Útil cuando tienes dos características en número impar:
+             15 y 13 pasan a 16 y 14, y ganas <b>+1 en las dos</b> de una vez.</p></div>`
+      + `<p class="exp" style="margin-top:4px">El modificador sube cada <b>dos puntos</b> pares, así que un punto sobre un número par no cambia nada todavía. El tope es <b>20</b>.</p>`
       + `<div class="nivsaldo">PUNTOS SIN REPARTIR: ${NIV.elec.puntos}</div>`
       + `<div class="nivcar">` + CARACS.map(([k,etq])=>{
           const sube = NIV.elec.car[k] || 0;
           const val = base[k] + sube;
+          const mAntes = modStat(base[k]), mAhora = modStat(val);
           return `<div><label>${etq}</label><b>${val}${sube?` <small>+${sube}</small>`:''}</b>
+            <i style="display:block;font-family:'Silkscreen',monospace;font-size:8px;font-style:normal;
+               color:${mAhora>mAntes?'var(--titulo)':'var(--txt-3)'}">${signo(mAhora)}${
+               mAhora>mAntes?' ▲':''}</i>
             <div class="bts">
               <button type="button" data-ncar="-${k}" ${sube<=0?'disabled':''}>−</button>
               <button type="button" data-ncar="+${k}" ${(NIV.elec.puntos<=0||val>=20)?'disabled':''}>+</button>
