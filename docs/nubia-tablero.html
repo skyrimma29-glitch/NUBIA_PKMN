@@ -677,6 +677,23 @@ html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
 .expgrupo{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);
   margin:4px 0 1px;letter-spacing:.5px}
 .expfila.fuera{opacity:.55}
+/* ---- registro flotante en modo enfoque ---- */
+#logFlota{position:fixed;right:16px;bottom:16px;z-index:72;width:330px;max-width:40vw;
+  display:none;flex-direction:column;border:2px solid var(--borde);border-radius:6px;
+  background:color-mix(in srgb, var(--fondo) 90%, transparent);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  box-shadow:0 6px 22px rgba(0,0,0,.28);overflow:hidden}
+body.enfoque #logFlota{display:flex}
+#logFlota .cabf{display:flex;align-items:center;gap:8px;padding:6px 9px;cursor:pointer;
+  background:var(--tinta);color:#fff;font-family:'Silkscreen',monospace;font-size:9px;
+  border:0;width:100%;text-align:left}
+html[data-tema="oscuro"] #logFlota .cabf{background:#1E3A5F}
+#logFlota .cabf b{margin-left:auto;font-size:11px;line-height:1}
+#logFlota .cuerpof{max-height:38vh;overflow:auto;padding:7px 9px;display:grid;gap:5px}
+#logFlota.plegado .cuerpof{display:none}
+#logFlota .cuerpof .nota-log{font-size:11px}
+#logFlota .vaciof{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
+@media(max-width:700px){#logFlota{width:auto;left:16px;max-width:none}}
 .expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
   border-radius:3px;overflow:hidden;margin-bottom:6px}
 .expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
@@ -1170,7 +1187,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v21 · reparto</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v22 · partida real</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1664,6 +1681,11 @@ footer code,footer b{color:#fff}
 <!-- ============ DIÁLOGO DE FICHA ============ -->
 
 <!-- ======== FICHA DE ENTRENADOR (solo jugadores) ======== -->
+<div id="logFlota" aria-live="polite">
+  <button class="cabf" id="logFlotaCab" aria-expanded="true">
+    REGISTRO DE LA SALA <b id="logFlotaIco">▾</b></button>
+  <div class="cuerpof" id="logFlotaCuerpo"><div class="vaciof">Todavía no ha tirado nadie.</div></div>
+</div>
 <dialog id="dlgEnt">
   <div class="cab">FICHA DE ENTRENADOR<button class="x" id="dEntX" aria-label="Cerrar">✕</button></div>
   <div class="entwrap">
@@ -1773,6 +1795,7 @@ footer code,footer b{color:#fff}
         <button class="bt" data-exp="=" style="font-size:9px">FIJAR</button>
       </div>
       <p class="statnota" id="dExpAviso"></p>
+      <div class="fila"><button class="bt rosa" id="dExpSubir" style="flex:1;display:none">SUBIR DE NIVEL</button></div>
     </div>
     <label>CARACTERÍSTICAS</label>
     <p class="statnota" id="dStatsNota">Por defecto 10 en todo, que es modificador +0.</p>
@@ -1802,6 +1825,7 @@ footer code,footer b{color:#fff}
     <div id="dMovs" style="display:none">
       <label>MOVIMIENTOS</label>
       <p id="movInfo">Escribe o elige entre los que esta especie puede aprender.</p>
+      <p id="movAviso" style="font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--fucsia);margin:-4px 0 8px"></p>
       <div class="movs">
         <input id="dMov0" list="listaMov" placeholder="Movimiento 1" autocomplete="off">
         <input id="dMov1" list="listaMov" placeholder="Movimiento 2" autocomplete="off">
@@ -2047,7 +2071,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v21';
+const VERSION = 'v22';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -3401,16 +3425,203 @@ $('#tIniciativa').onclick = ()=>{
 };
 $('#tDano').onclick       = ()=>{ const t=editando; if(t) tirarFormula($('#dDmg').value, `${t.nombre} · daño`); };
 
+
+/* ¿Esta criatura ya está puesta en algún escenario? Antes solo se miraba el
+   escenario actual, así que un Pokémon dejado en otro mapa se podía volver a
+   sacar y quedaban dos copias. Y la salida desde un NPC no miraba nada. */
+function yaEnAlgunTablero(pred){
+  return todasLasPiezas().some(pred);
+}
+function piezaDePokemonGuardado(idPk){
+  return todasLasPiezas().find(t=>t.pk === idPk);
+}
+function piezaDePokemonNpc(idNpc, idPk){
+  return todasLasPiezas().find(t=>t.npc === idNpc && t.npcPk === idPk);
+}
+function dondeEsta(t){
+  if((S.tokens||[]).some(x=>x.id===t.id)) return S.nombreMapa;
+  for(const [mapa, arr] of Object.entries(S.piezas||{}))
+    if(Array.isArray(arr) && arr.some(x=>x.id===t.id)) return mapa;
+  return null;
+}
+
+/* ---------- qué movimientos puede saber un Pokémon ----------
+   Regla del manual: el tope son siempre 4, pero el repertorio depende del
+   nivel. Al subir se puede CAMBIAR uno por cualquiera de su ficha de nivel
+   igual o menor, y en los niveles 2, 6, 10, 14 y 18 se abren nuevos.
+   Los de MT van aparte: no dependen del nivel. */
+const TRAMOS_MOV = [['start',1],['level2',2],['level6',6],['level10',10],['level14',14],['level18',18]];
+function repertorioP5E(especie, nivel){
+  if(!P5E || !P5E.hay) return null;
+  const id = idP5E(especie); if(!id || !P5E.pkm[id]) return null;
+  const mv = P5E.pkm[id].mv || {};
+  const nv = Math.max(1, +nivel || 1);
+  const porNivel = [], futuros = [];
+  TRAMOS_MOV.forEach(([clave, desde])=>{
+    (mv[clave] || []).forEach(m=>{
+      (nv >= desde ? porNivel : futuros).push({ mov:m, desde });
+    });
+  });
+  return { id, porNivel, futuros, mt:(mv.tm||[]), huevo:(mv.egg||[]),
+           siguiente: TRAMOS_MOV.filter(([,d])=>d > nv).map(([,d])=>d)[0] || null };
+}
+/* Movimientos nuevos que se abren justo al llegar a este nivel. */
+function movsNuevosEn(especie, nivel){
+  const r = repertorioP5E(especie, nivel); if(!r) return [];
+  const tramo = TRAMOS_MOV.find(([,d])=>d === nivel);
+  if(!tramo) return [];
+  const id = idP5E(especie);
+  return ((P5E.pkm[id].mv || {})[tramo[0]] || []);
+}
+/* Puntos de mejora al subir de nivel, según etapas de la línea evolutiva. */
+function puntosMejoraPk(especie){
+  if(!P5E || !P5E.hay) return 3;
+  const id = idP5E(especie);
+  const ev = (id && P5E.pkm[id] && P5E.pkm[id].ev) || 2;
+  return ev === 1 ? 4 : ev === 2 ? 3 : 2;
+}
+function topeMejoraPk(especie, nivel){
+  if(nivel < 20) return 20;
+  const id = idP5E(especie);
+  const sr = (id && P5E.pkm[id] && P5E.pkm[id].sr) || 0;
+  return sr >= 15 ? 30 : 22;              // Poder Máximo del nivel 20
+}
+const NIVELES_MEJORA_PK = [4,8,12,16,20];
+
+/* ---------- subida de nivel de un Pokémon ----------
+   Se ofrece sola cuando la experiencia cubre el siguiente nivel. Reparte los
+   puntos de mejora que correspondan a su línea evolutiva y enseña los
+   movimientos que se abren, recordando que solo se puede cambiar uno. */
+let NIVPK = null;
+function abrirNivelPokemon(f, t){
+  const especie = f.especie || (t && t.especie); if(!especie) return;
+  const nvAhora = f.nivel || (t && t.nivel) || 1;
+  const destino = Math.min(20, nivelPorExp(expDe(f)));
+  if(destino <= nvAhora) return;
+  const pasos = [{k:'intro',t:'RESUMEN'}];
+  const hayMejora = NIVELES_MEJORA_PK.some(n=>n > nvAhora && n <= destino);
+  const nuevos = [];
+  for(let n = nvAhora+1; n <= destino; n++) movsNuevosEn(especie, n).forEach(m=>nuevos.push({m, n}));
+  if(hayMejora) pasos.push({k:'car', t:'CARACTERÍSTICAS'});
+  if(nuevos.length) pasos.push({k:'movs', t:'MOVIMIENTOS'});
+  pasos.push({k:'fin', t:'CONFIRMAR'});
+
+  let puntos = 0;
+  NIVELES_MEJORA_PK.forEach(n=>{ if(n > nvAhora && n <= destino) puntos += puntosMejoraPk(especie); });
+  NIVPK = { f, t, especie, nvAhora, destino, pasos, i:0, nuevos,
+            car:{}, puntos, puntosTotal:puntos, tope:topeMejoraPk(especie, destino) };
+  $('#dNivTit').firstChild.textContent = `${(f.nombre||especie).toUpperCase()} SUBE AL NIVEL ${destino}`;
+  pintarNivelPk();
+  $('#dlgNiv').showModal();
+}
+function pintarNivelPk(){
+  if(!NIVPK) return;
+  const p = NIVPK.pasos[NIVPK.i];
+  $('#dNivPasos').innerHTML = NIVPK.pasos.map((x,i)=>
+    `<span class="${i===NIVPK.i?'ahora':(i<NIVPK.i?'hecho':'')}">${esc(x.t)}</span>`).join('');
+  const c = $('#dNivCuerpo');
+  const st = statsDe(NIVPK.f.stats ? NIVPK.f : (NIVPK.t||{}));
+  if(p.k === 'intro'){
+    const sr = srDeEspecie(NIVPK.especie);
+    c.innerHTML = `<p class="exp"><b>${esc(NIVPK.f.nombre||NIVPK.especie)}</b> pasa del nivel
+        <b>${NIVPK.nvAhora}</b> al <b>${NIVPK.destino}</b> con ${fmtExp(expDe(NIVPK.f))} EXP.</p>`
+      + `<div class="rasgo"><div class="rt"><span>Automático</span><span class="rn">sin elegir</span></div>
+          <p>Dados de daño del escalón ${escalonP5E(NIVPK.destino)}
+             ${sr!==null?`· SR ${srTexto(sr)}`:''}
+             · PG según su dado de golpe.</p></div>`
+      + (NIVPK.puntos
+          ? `<div class="rasgo"><div class="rt"><span>Mejora de características</span>
+              <span class="rn">${NIVPK.puntos} punto(s)</span></div>
+              <p>Su línea tiene ${(P5E.pkm[idP5E(NIVPK.especie)]||{}).ev||'?'} etapa(s),
+                 así que recibe ${puntosMejoraPk(NIVPK.especie)} punto(s) por cada nivel de mejora
+                 (4, 8, 12, 16 y 20). Tope ${NIVPK.tope}.</p></div>` : '')
+      + (NIVPK.nuevos.length
+          ? `<div class="rasgo"><div class="rt"><span>Movimientos nuevos</span>
+              <span class="rn">${NIVPK.nuevos.length}</span></div>
+              <p>Se abren movimientos nuevos. Recuerda: solo puede saber 4 a la vez y en cada
+                 subida se cambia <b>uno</b>.</p></div>` : '');
+  }
+  else if(p.k === 'car'){
+    c.innerHTML = `<p class="exp">Reparte <b>${NIVPK.puntosTotal}</b> punto(s) entre sus características.
+        El tope es <b>${NIVPK.tope}</b>.</p>`
+      + `<div class="nivsaldo">SIN REPARTIR: ${NIVPK.puntos}</div>`
+      + `<div class="nivcar">` + CARACS.map(([k,etq])=>{
+          const sube = NIVPK.car[k] || 0, val = (st[k]||10) + sube;
+          const mA = modStat(st[k]||10), mB = modStat(val);
+          return `<div><label>${etq}</label><b>${val}${sube?` <small>+${sube}</small>`:''}</b>
+            <i style="display:block;font-family:'Silkscreen',monospace;font-size:8px;font-style:normal;
+               color:${mB>mA?'var(--titulo)':'var(--txt-3)'}">${signo(mB)}${mB>mA?' ▲':''}</i>
+            <div class="bts">
+              <button type="button" data-pkcar="-${k}" ${sube<=0?'disabled':''}>−</button>
+              <button type="button" data-pkcar="+${k}" ${(NIVPK.puntos<=0||val>=NIVPK.tope)?'disabled':''}>+</button>
+            </div></div>`; }).join('') + `</div>`;
+  }
+  else if(p.k === 'movs'){
+    const actuales = movsDe(NIVPK.t || NIVPK.f);
+    c.innerHTML = `<p class="exp">Movimientos que se abren entre el nivel ${NIVPK.nvAhora+1} y el ${NIVPK.destino}:</p>`
+      + `<div class="nivpick">` + NIVPK.nuevos.map(x=>
+          `<button type="button" disabled style="cursor:default">
+            <b>${esc(bonito(x.m))}</b>se desbloquea en el nivel ${x.n}</button>`).join('') + `</div>`
+      + `<div class="rasgo"><div class="rt"><span>Ahora sabe</span><span class="rn">${actuales.length}/4</span></div>
+          <p>${actuales.length ? esc(actuales.join(' · ')) : 'ninguno todavía'}</p>
+          <p>Puedes cambiar <b>uno</b> por cada nivel subido, desde el editor de la ficha.
+             Los nuevos ya aparecerán en la lista.</p></div>`;
+  }
+  else {
+    const l = [`Nivel <b>${NIVPK.nvAhora}</b> → <b>${NIVPK.destino}</b>`];
+    const sub = Object.entries(NIVPK.car).filter(([,v])=>v>0);
+    if(sub.length) l.push('Características: ' + sub.map(([k,v])=>
+      `<b>${(CARACS.find(x=>x[0]===k)||[,k])[1]} +${v}</b>`).join(', '));
+    if(NIVPK.puntos > 0) l.push(`<b>Quedan ${NIVPK.puntos} punto(s) sin repartir.</b>`);
+    if(NIVPK.nuevos.length) l.push(`${NIVPK.nuevos.length} movimiento(s) nuevos disponibles`);
+    c.innerHTML = `<p class="exp">Nada se ha guardado todavía.</p>`
+      + `<div class="rasgo"><ul class="nivresumen">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  }
+  $('#dNivAtras').disabled = NIVPK.i === 0;
+  $('#dNivSig').textContent = (NIVPK.i === NIVPK.pasos.length-1) ? 'APLICAR ✓' : 'SIGUIENTE ▶';
+}
+function aplicarNivelPk(){
+  if(!NIVPK) return;
+  const { f, t, destino } = NIVPK;
+  const base = statsDe(f.stats ? f : (t||{}));
+  Object.entries(NIVPK.car).forEach(([k,v])=>{
+    if(v>0) base[k] = Math.min(NIVPK.tope, (base[k]||10) + v);
+  });
+  f.stats = Object.assign({}, base);
+  f.nivel = destino;
+  if(t){ t.nivel = destino; t.stats = Object.assign({}, base); }
+  // PG al nuevo nivel, conservando la proporción
+  if(f.pvMax){ const prop = f.pv / f.pvMax;
+    const nuevo = Math.max(1, Math.round(destino * 4.5));
+    f.pvMax = nuevo; f.pv = Math.max(1, Math.round(nuevo * prop)); }
+  // y al Pokémon guardado del equipo, si lo hay
+  if(t && t.pk){
+    const e = equipoLeer(t.dueno || yo);
+    const pk = e.eq.concat(e.caja).find(x=>x && x.id === t.pk);
+    if(pk){ pk.nivel = destino; pk.stats = Object.assign({}, base); guardarEquipo(t.dueno||yo, e); }
+  }
+  anotar(`<b>${esc(f.nombre||NIVPK.especie)}</b> sube al <b>nivel ${destino}</b>`
+    + (Object.values(NIVPK.car).some(v=>v>0)
+        ? ' · ' + Object.entries(NIVPK.car).filter(([,v])=>v>0)
+            .map(([k,v])=>`${(CARACS.find(x=>x[0]===k)||[,k])[1]} +${v}`).join(' ') : ''));
+  NIVPK = null;
+  $('#dlgNiv').close();
+  pintar();
+  if(editando) { pintarExp(editando); montarMovimientos(editando); pintarStats(editando); }
+  enviar(soyDM ? 'estado' : 'ficha', soyDM ? S : f);
+}
 /* ---------- captura ---------- */
 function listaCapturables(){
   if(!$('#capObj')) return;
-  const ops=S.tokens.filter(t=>t.especie && !t.dueno).map(t=>{
+  // Un Pokémon de NPC lleva su entrenador en t.npc/t.entrenador y deja t.dueno
+  // vacío a propósito, así que mirar solo t.dueno los dejaba capturables.
+  const ops=S.tokens.filter(t=>t.especie && !entrenadorDe(t)).map(t=>{
     const f=S.fichas.find(x=>x.tokenId===t.id);
     const pct=f&&f.pvMax?Math.round(f.pv/f.pvMax*100):100;
     return `<option value="${t.id}">${esc(t.nombre)} · Nv ${t.nivel||1} · ${pct}% PS</option>`;
   });
   $('#capObj').innerHTML = ops.length ? ops.join('')
-    : '<option value="">Ningún Pokémon libre en el tablero</option>';
+    : '<option value="">Ningún Pokémon salvaje en este escenario</option>';
   $('#capTirar').disabled = !ops.length;
 }
 function datosCaptura(){
@@ -3433,6 +3644,14 @@ $('#capObj').onchange=()=>{
 $('#capTirar').onclick=()=>{
   const d=datosCaptura();
   if(!d){ alert('No hay ningún Pokémon en el tablero.'); return; }
+  // Se vuelve a comprobar aquí: entre abrir la lista y tirar, alguien pudo
+  // haberlo asignado a un entrenador.
+  const suDueno = entrenadorDe(d.t);
+  if(suDueno){
+    alert(`${d.t.nombre} ya es de ${suDueno}. Solo se pueden capturar Pokémon salvajes.`);
+    listaCapturables();
+    return;
+  }
   const bono=(+$('#capBola').value||0)+(+$('#capMod').value||0);
   const r=tirarDados(1,20,bono,`Captura de ${d.t.nombre}`);
   const exito=r.total>=d.cd;
@@ -3448,10 +3667,35 @@ $('#capTirar').onclick=()=>{
   }
 };
 
+
+/* El registro desaparecía en modo enfoque, que es justo cuando más se mira.
+   Esta copia flotante va abajo a la derecha, translúcida y plegable. */
+function sincronizarLogFlotante(){
+  const o = $('#log'), d = $('#logFlotaCuerpo');
+  if(!o || !d) return;
+  d.innerHTML = o.innerHTML.replace(/class="vacio"/g, 'class="vaciof"');
+  d.scrollTop = d.scrollHeight;
+}
+if($('#logFlotaCab')) $('#logFlotaCab').onclick = ()=>{
+  const c = $('#logFlota');
+  const plegado = c.classList.toggle('plegado');
+  $('#logFlotaIco').textContent = plegado ? '▸' : '▾';
+  $('#logFlotaCab').setAttribute('aria-expanded', String(!plegado));
+  try{ localStorage.setItem('nubia_log_plegado', plegado ? '1' : '0'); }catch{}
+};
+try{
+  if(localStorage.getItem('nubia_log_plegado') === '1'){
+    $('#logFlota').classList.add('plegado');
+    $('#logFlotaIco').textContent = '▸';
+  }
+}catch{}
+if($('#log')) new MutationObserver(sincronizarLogFlotante)
+  .observe($('#log'), {childList:true, subtree:true});
 /* ---------- modo enfoque ---------- */
 function alternarEnfoque(){
   if(document.body.classList.contains('enfoque')) cerrarHerramienta();
   document.body.classList.toggle('enfoque');
+  sincronizarLogFlotante();
   pintarRailes();
   moverPerfil();
   $('#enfoque').classList.toggle('on', document.body.classList.contains('enfoque'));
@@ -4096,7 +4340,13 @@ $('#menuSlot').addEventListener('click', e=>{
   $('#menuSlot').classList.remove('ver');
   if(!pk) return;
   if(b.dataset.acc==='tablero'){
-    if(S.tokens.some(t=>t.pk===pk.id)){ anotar(`<b>${esc(pk.nombre)}</b> ya está en el tablero`, false); return; }
+    const yaPuesto = piezaDePokemonGuardado(pk.id);
+    if(yaPuesto){
+      const donde = dondeEsta(yaPuesto);
+      anotar(`<b>${esc(pk.nombre)}</b> ya está en el tablero`
+        + (donde && donde !== S.nombreMapa ? `, en <b>${esc(donde)}</b>` : ''), false);
+      return;
+    }
     const t = { id:id8(), pk:pk.id, nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
       stats:pk.stats?Object.assign({},pk.stats):undefined, shiny:!!pk.shiny,
                 nivel:pk.nivel, img:pk.img, color:pk.color, dueno:yo,
@@ -4511,6 +4761,15 @@ if($('#dEqAdd')) $('#dEqAdd').onclick = async ()=>{
 function sacarPokemonNpc(idNpc, i, x, y){
   const n = (S.npcs||[]).find(v=>v.id===idNpc); if(!n) return;
   const pk = (n.equipo||[])[i]; if(!pk) return;
+  // Sin esta guarda, pulsar SACAR dos veces dejaba dos copias del mismo
+  // Pokémon, y otra vez más, otra copia.
+  const yaPuesto = piezaDePokemonNpc(n.id, pk.id);
+  if(yaPuesto){
+    const donde = dondeEsta(yaPuesto);
+    anotar(`<b>${esc(pk.nombre)}</b> de <b>${esc(n.nombre)}</b> ya está en el tablero`
+      + (donde && donde !== S.nombreMapa ? `, en <b>${esc(donde)}</b>` : ''), false);
+    return;
+  }
   const ps = Math.round((pk.nivel||1)*4.5);
   const t = { id:id8(), npc:n.id, npcPk:pk.id, entrenador:n.nombre,
               nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
@@ -6370,15 +6629,34 @@ function guardarFichaEnt(){
 if($('#dEntGuardar')) $('#dEntGuardar').onclick = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
 if($('#dEntCerrar'))  $('#dEntCerrar').onclick  = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
 if($('#dEntX'))       $('#dEntX').onclick       = ()=>{ guardarFichaEnt(); $('#dlgEnt').close(); };
-if($('#dNivAtras'))   $('#dNivAtras').onclick   = ()=>{ if(NIV && NIV.i>0){ NIV.i--; pintarAsistente(); } };
+if($('#dNivAtras'))   $('#dNivAtras').onclick   = ()=>{
+  if(NIVPK && NIVPK.i>0){ NIVPK.i--; pintarNivelPk(); return; }
+  if(NIV && NIV.i>0){ NIV.i--; pintarAsistente(); } };
 if($('#dNivSig'))     $('#dNivSig').onclick     = ()=>{
+  if(NIVPK){
+    if(NIVPK.i === NIVPK.pasos.length-1) aplicarNivelPk();
+    else { NIVPK.i++; pintarNivelPk(); }
+    return;
+  }
   if(!NIV) return;
   if(NIV.i === NIV.pasos.length-1) aplicarNivel();
   else { NIV.i++; pintarAsistente(); }
 };
-if($('#dNivReiniciar')) $('#dNivReiniciar').onclick = reiniciarAsistente;
-if($('#dNivCancelar'))  $('#dNivCancelar').onclick  = ()=>{ NIV=null; $('#dlgNiv').close(); };
-if($('#dNivX'))         $('#dNivX').onclick         = ()=>{ NIV=null; $('#dlgNiv').close(); };
+if($('#dNivReiniciar')) $('#dNivReiniciar').onclick = ()=>{
+  if(NIVPK){ NIVPK.i=0; NIVPK.car={}; NIVPK.puntos=NIVPK.puntosTotal; pintarNivelPk(); return; }
+  reiniciarAsistente();
+};
+if($('#dNivCancelar'))  $('#dNivCancelar').onclick  = ()=>{ NIV=null; NIVPK=null; $('#dlgNiv').close(); };
+if($('#dNivX'))         $('#dNivX').onclick         = ()=>{ NIV=null; NIVPK=null; $('#dlgNiv').close(); };
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-pkcar]');
+  if(!b || !NIVPK) return;
+  const v = b.dataset.pkcar, k = v.slice(1);
+  NIVPK.car[k] = NIVPK.car[k] || 0;
+  if(v[0]==='+' && NIVPK.puntos>0){ NIVPK.car[k]++; NIVPK.puntos--; }
+  if(v[0]==='-' && NIVPK.car[k]>0){ NIVPK.car[k]--; NIVPK.puntos++; }
+  pintarNivelPk();
+});
 
 
 /* ===================== EXPERIENCIA (Pokémon 5e) =====================
@@ -6458,11 +6736,22 @@ function pintarExp(t){
     ? `${esc(f.nombre||t.nombre)} · nivel ${nv}${sr!==null?` · SR ${srTexto(sr)}`:''}`
       + (sr!==null?` · derrotarlo da <b>${fmtExp(expOtorgada(nv, sr))} EXP</b>`:'')
     : `${esc(f.nombre||t.nombre)} · entrenador de nivel ${nv}`;
+  const puedeSubir = nivelPorExp(exp) > nv;
   $('#dExpAviso').innerHTML = nv >= 20
     ? 'Nivel máximo alcanzado.'
-    : `Le faltan <b>${fmtExp(falta)} EXP</b> para el nivel ${nv+1}.`
-      + (nivelPorExp(exp) > nv ? ' <b>¡Ya puede subir!</b>' : '');
+    : `Le faltan <b>${fmtExp(falta)} EXP</b> para el nivel ${nv+1}.`;
+  const bt = $('#dExpSubir');
+  if(bt){
+    bt.style.display = (puedeSubir && esp) ? '' : 'none';
+    bt.textContent = `SUBIR AL NIVEL ${nivelPorExp(exp)} ▸`;
+  }
 }
+if($('#dExpSubir')) $('#dExpSubir').onclick = ()=>{
+  if(!editando) return;
+  const f = fichaDeEditado(editando); if(!f) return;
+  $('#dlg').close();
+  abrirNivelPokemon(f, editando);
+};
 document.addEventListener('click', e=>{
   const b = e.target.closest('#dExpWrap [data-exp]');
   if(!b || !editando) return;
@@ -6916,12 +7205,54 @@ async function montarMovimientos(t){
 
   const especie = t.especie || (t.esPk&&t.esPk.especie) || (t.esNpc&&t.esNpc.especie)
     || (t.esNpcPk&&t.esNpcPk.pk.especie);
-  $('#movInfo').textContent = 'Consultando los movimientos de '+especie+'…';
-  const lista = await movsDeEspecie(especie);
-  $('#listaMov').innerHTML = lista.map(m=>`<option value="${esc(m)}">`).join('');
-  $('#movInfo').textContent = lista.length
-    ? `${lista.length} movimientos que ${especie} puede aprender. Escribe o elige.`
-    : 'No se pudo consultar la lista. Puedes escribir el movimiento a mano.';
+  const nivel = (t.esPk && t.esPk.nivel) || (t.esNpcPk && t.esNpcPk.pk.nivel)
+             || (t.esNpc && t.esNpc.nivel) || t.nivel || 1;
+
+  // Repertorio según el nivel, como manda el manual. Si Poké 5e no conoce la
+  // especie se cae a la lista completa de PokéAPI, avisando de ello.
+  await cargarP5E();
+  const rep = repertorioP5E(especie, nivel);
+  if(rep){
+    const porNivel = rep.porNivel.map(x=>x.mov);
+    const vistos = new Set(porNivel.map(x=>slugObjeto(x)));
+    const extra = (arr, etq) => arr.filter(m=>!vistos.has(slugObjeto(m)))
+      .map(m=>`<option value="${esc(m)}">${etq}</option>`);
+    $('#listaMov').innerHTML = [
+      ...porNivel.map(m=>`<option value="${esc(m)}">por nivel</option>`),
+      ...extra(rep.mt, 'MT'), ...extra(rep.huevo, 'huevo')
+    ].join('');
+    $('#movInfo').innerHTML =
+        `<b>${esc(especie)}</b> a nivel ${nivel}: <b>${porNivel.length}</b> por nivel`
+      + (rep.mt.length ? ` · ${rep.mt.length} por MT` : '')
+      + (rep.huevo.length ? ` · ${rep.huevo.length} de huevo` : '')
+      + '. Puede saber 4 a la vez.'
+      + (rep.siguiente ? ` Al llegar al <b>nivel ${rep.siguiente}</b> se abren más.` : '');
+    const permitidos = new Set([...porNivel, ...rep.mt, ...rep.huevo].map(x=>slugObjeto(x)));
+    const revisar = ()=>{
+      let fuera = 0;
+      for(let i=0;i<4;i++){
+        const n = $('#dMov'+i); if(!n) continue;
+        const v = n.value.trim();
+        const malo = v && !permitidos.has(slugObjeto(v));
+        n.style.borderColor = malo ? 'var(--fucsia)' : '';
+        if(malo) fuera++;
+      }
+      if($('#movAviso')) $('#movAviso').innerHTML = fuera
+        ? `<b>${fuera}</b> no están en la ficha de ${esc(especie)} a nivel ${nivel}. `
+          + 'Se pueden usar igual, pero quedan marcados.'
+        : '';
+    };
+    for(let i=0;i<4;i++) if($('#dMov'+i)) $('#dMov'+i).addEventListener('input', revisar);
+    revisar();
+  } else {
+    $('#movInfo').textContent = 'Consultando los movimientos de '+especie+'…';
+    const lista = await movsDeEspecie(especie);
+    $('#listaMov').innerHTML = lista.map(m=>`<option value="${esc(m)}">`).join('');
+    $('#movInfo').innerHTML = lista.length
+      ? `Poké 5e no tiene a <b>${esc(especie)}</b>: esta es la lista de PokéAPI, sin filtrar por nivel.`
+      : 'No se pudo consultar la lista. Puedes escribir el movimiento a mano.';
+    if($('#movAviso')) $('#movAviso').innerHTML = '';
+  }
 }
 function pintarBotonesMov(t){
   const c = $('#dMovBt'); if(!c) return;
