@@ -694,6 +694,33 @@ html[data-tema="oscuro"] #logFlota .cabf{background:#1E3A5F}
 #logFlota .cuerpof .nota-log{font-size:11px}
 #logFlota .vaciof{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
 @media(max-width:700px){#logFlota{width:auto;left:16px;max-width:none}}
+.btdmg{font-family:'Silkscreen',monospace;font-size:9px;padding:3px 8px;margin-left:6px;
+  border:2px solid var(--titulo);background:var(--tinta);color:#fff;border-radius:3px;cursor:pointer}
+.btdmg:hover{filter:brightness(1.12)}
+.btdmg:focus-visible{outline:2px solid var(--titulo);outline-offset:2px}
+.btdmg.fallo{background:var(--arena);color:var(--txt);border-color:var(--borde)}
+html[data-tema="oscuro"] .btdmg{background:#2A66B8;color:#fff}
+html[data-tema="oscuro"] .btdmg.fallo{background:var(--arena);color:var(--txt);border-color:var(--borde)}
+/* ---- editor de ficha repartido a lo ancho ---- */
+#dlg{max-width:1180px;width:96vw}
+.dcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dcol{min-width:0;display:flex;flex-direction:column}
+.dcol+.dcol{border-left:2px solid var(--borde);padding-left:16px}
+.dcol>*:last-child{margin-bottom:0}
+.dpie{justify-content:flex-end;flex-wrap:wrap;border-top:2px solid var(--borde);
+  padding-top:11px;margin-top:13px}
+@media(max-width:1020px){
+  .dcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dcol:nth-child(2){border-left:2px solid var(--borde);padding-left:16px}
+  .dcol:nth-child(3){grid-column:1/-1;border-left:0;padding-left:0;
+    border-top:2px solid var(--borde);padding-top:13px}
+}
+@media(max-width:680px){
+  .dcols{grid-template-columns:1fr}
+  .dcol+.dcol{border-left:0;padding-left:0;border-top:2px solid var(--borde);padding-top:13px}
+}
+.dcol .stats{grid-template-columns:repeat(3,1fr)}
+.dcol .movs{grid-template-columns:1fr}
 .expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
   border-radius:3px;overflow:hidden;margin-bottom:6px}
 .expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
@@ -1187,7 +1214,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v22 · partida real</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v23 · a lo ancho</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1752,6 +1779,8 @@ footer code,footer b{color:#fff}
 <dialog id="dlg">
   <div class="cab" id="dlgTit">EDITAR FICHA</div>
   <div class="cnt">
+    <div class="dcols">
+    <div class="dcol">
     <div class="previa" id="dlgPrev" style="display:none"><img id="dlgImg" alt=""><div id="dlgInfo"></div></div>
     <div class="imgrow">
       <div class="prev" id="dPrev"></div>
@@ -1785,6 +1814,8 @@ footer code,footer b{color:#fff}
     <div class="fila">
       <div style="flex:1"><label for="dDmg">FÓRMULA DE DAÑO</label><input id="dDmg" placeholder="2d6+3"></div>
     </div>
+    </div><!-- /columna 1 -->
+    <div class="dcol">
     <div id="dExpWrap" style="display:none">
       <label>EXPERIENCIA</label>
       <p class="statnota" id="dExpNota"></p>
@@ -1822,6 +1853,8 @@ footer code,footer b{color:#fff}
     <datalist id="listaObj"></datalist>
     </div>
 
+    </div><!-- /columna 2 -->
+    <div class="dcol">
     <div id="dMovs" style="display:none">
       <label>MOVIMIENTOS</label>
       <p id="movInfo">Escribe o elige entre los que esta especie puede aprender.</p>
@@ -1859,7 +1892,9 @@ footer code,footer b{color:#fff}
     </div>
     <label>CONDICIONES</label>
     <div class="cbox" id="dCond"></div>
-    <div class="fila" style="margin-bottom:0">
+    </div><!-- /columna 3 -->
+    </div><!-- /dcols -->
+    <div class="fila dpie" style="margin-bottom:0">
       <button class="bt" id="dAbrirEnt" style="display:none;border-color:var(--fucsia);color:var(--fucsia)">FICHA DE ENTRENADOR ▸</button>
       <button class="bt rosa" id="dOk">GUARDAR</button>
       <button class="bt" id="dDel">BORRAR</button>
@@ -2071,7 +2106,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v22';
+const VERSION = 'v23';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -3462,7 +3497,13 @@ function repertorioP5E(especie, nivel){
       (nv >= desde ? porNivel : futuros).push({ mov:m, desde });
     });
   });
-  return { id, porNivel, futuros, mt:(mv.tm||[]), huevo:(mv.egg||[]),
+  // En los datos, mv.tm son NÚMEROS de MT. Se traducen al movimiento que
+  // enseña cada una, conservando el número para mostrarlo al lado.
+  const mt = (mv.tm||[]).map(n=>{
+    const mov = (P5E.tms||{})[String(n)];
+    return mov ? { mov, nMt:n } : null;
+  }).filter(Boolean);
+  return { id, porNivel, futuros, mt, huevo:(mv.egg||[]),
            siguiente: TRAMOS_MOV.filter(([,d])=>d > nv).map(([,d])=>d)[0] || null };
 }
 /* Movimientos nuevos que se abren justo al llegar a este nivel. */
@@ -5768,7 +5809,7 @@ async function cargarP5E(){
   if(P5E) return P5E;
   if(p5ePidiendo) return p5ePidiendo;
   p5ePidiendo = (async ()=>{
-    const vacio = { mov:{}, pkm:{}, porBolsa:{}, porBase:{}, porNombre:{}, hay:false };
+    const vacio = { mov:{}, pkm:{}, porBolsa:{}, porBase:{}, porNombre:{}, tms:{}, hay:false };
     try{
       const r = await fetch('poke5e-datos.json?v=' + VERSION, {cache:'force-cache'});
       if(!r.ok) throw new Error('sin datos');
@@ -5784,7 +5825,7 @@ async function cargarP5E(){
       for(const id of Object.keys(mov)){
         porNombre[bolsaP5E(mov[id].n)] = id;          // nombre en español
       }
-      P5E = { mov, pkm, porBolsa, porBase, porNombre, hay:true };
+      P5E = { mov, pkm, porBolsa, porBase, porNombre, tms:(d.tms||{}), hay:true };
     }catch{ P5E = vacio; }
     return P5E;
   })();
@@ -5939,22 +5980,26 @@ async function anunciarMovimiento(t, mov, opciones){
     filas.push(`<div class="ln">Ataque ${c.ataque.alcance === 'melee' ? 'cuerpo a cuerpo' : 'a distancia'}: `
       + `<span class="dados">d20(${nat}) ${signo(c.ataque.bono)}</span> = <b>${total}</b>${marca}</div>`);
     c.critico = critico;
+    c.falloAtaque = pifia;      // con pifia no hay daño, salvo que la mesa diga otra cosa
   }
   if(c.salvacion){
     const cars = c.salvacion.caracteristica
       .map(a => (CARACS.find(x => x[0] === a) || [,a])[1]).join(' / ');
     filas.push(`<div class="ln">Salvación de ${esc(cars)}: <b>CD ${c.salvacion.cd}</b></div>`);
   }
+  /* El daño ya no se tira de corrido: primero se ve si pega y, si pega,
+     aparece un botón para tirarlo. El botón solo lo pinta quien atacó. */
+  let idPend = null;
   if(c.dano){
-    const [n, caras] = c.dano.dados.split('d').map(Number);
-    const veces = c.critico ? 2 : 1;
-    const tiradas = [];
-    for(let i = 0; i < n * veces; i++) tiradas.push(dd(caras));
-    const total = tiradas.reduce((a, b) => a + b, 0) + c.dano.bono;
     const tiposDano = c.dano.tipo.map(x => NOMTIPO[x] || x).join(' / ');
-    filas.push(`<div class="ln">Daño ${esc(tiposDano)}: `
-      + `<span class="dados">${veces === 2 ? '2× ' : ''}${c.dano.dados}[${tiradas.join(', ')}] `
-      + `+ ${c.dano.bono}${c.dano.stab ? ' STAB' : ''}</span> = <b>${total}</b></div>`);
+    idPend = 'dmg' + id8();
+    // Si el gimmick renombró el ataque se usa ese nombre; si no, el español.
+    const nomDano = (visto && slugObjeto(visto) !== slugObjeto(mov)) ? visto : c.nombre;
+    pendientesDano.set(idPend, { c, nombre: nomDano, tiposDano });
+    filas.push(`<div class="ln">Daño ${esc(tiposDano)} preparado: `
+      + `<span class="dados">${c.critico ? '2× ' : ''}${c.dano.dados} + ${c.dano.bono}`
+      + `${c.dano.stab ? ' STAB' : ''}</span>`
+      + `<span data-dmgslot="${idPend}"></span></div>`);
   }
   // La prosa lleva los dados de nivel 1 incrustados; se cambian por los de verdad.
   let desc = c.descripcion;
@@ -5970,7 +6015,41 @@ async function anunciarMovimiento(t, mov, opciones){
     + ` ${signo(c.modificador)} · competencia ${signo(c.competencia)} · nivel ${c.nivel} · PP ${c.pp} · ${esc(c.alcance)}</div>`);
 
   anotar(`<div class="p5e">${filas.join('')}</div>`);
+
+  // El botón se inyecta solo en el registro de quien atacó: los demás ven el
+  // daño cuando se tire, no un botón que no pueden pulsar.
+  if(idPend){
+    const hueco = $('#log') && $('#log').querySelector(`[data-dmgslot="${idPend}"]`);
+    if(hueco){
+      const fallo = c.ataque && c.falloAtaque;
+      hueco.innerHTML = fallo
+        ? ` <button class="btdmg fallo" data-dmg="${idPend}">TIRAR IGUAL</button>`
+        : ` <button class="btdmg" data-dmg="${idPend}">TIRAR DAÑO ▸</button>`;
+    } else pendientesDano.delete(idPend);
+  }
 }
+/* Daños preparados y aún sin tirar, solo en este navegador. */
+const pendientesDano = new Map();
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-dmg]');
+  if(!b) return;
+  const p = pendientesDano.get(b.dataset.dmg);
+  if(!p){ b.remove(); return; }
+  pendientesDano.delete(b.dataset.dmg);
+  const { c, nombre, tiposDano } = p;
+  const [n, caras] = c.dano.dados.split('d').map(Number);
+  const veces = c.critico ? 2 : 1;
+  const tiradas = [];
+  for(let i = 0; i < n * veces; i++) tiradas.push(dd(caras));
+  const total = tiradas.reduce((a, x) => a + x, 0) + c.dano.bono;
+  b.outerHTML = ` <span class="dados">tirado</span>`;
+  const col = COLTIPO[c.tipo] || '#3566AB';
+  anotar(`<div class="p5e"><div class="tit">Daño de <b>${esc(nombre)}</b> `
+    + `<span class="chip" style="background:${col};color:${tintaSobre(col)}">${esc(tiposDano)}</span></div>`
+    + `<div class="ln"><span class="dados">${veces === 2 ? '2× ' : ''}${c.dano.dados}`
+    + `[${tiradas.join(', ')}] + ${c.dano.bono}${c.dano.stab ? ' STAB' : ''}</span> = <b>${total}</b>`
+    + (veces === 2 ? ' <span class="cr">crítico</span>' : '') + `</div></div>`);
+});
 
 
 
@@ -7215,11 +7294,14 @@ async function montarMovimientos(t){
   if(rep){
     const porNivel = rep.porNivel.map(x=>x.mov);
     const vistos = new Set(porNivel.map(x=>slugObjeto(x)));
-    const extra = (arr, etq) => arr.filter(m=>!vistos.has(slugObjeto(m)))
-      .map(m=>`<option value="${esc(m)}">${etq}</option>`);
+    const nom = m => bonito(m);
+    const op = (m, etq) => `<option value="${esc(nom(m))}">${etq}</option>`;
+    const extraMt = rep.mt.filter(x=>!vistos.has(slugObjeto(x.mov)))
+      .map(x=>op(x.mov, 'MT ' + String(x.nMt).padStart(2,'0')));
+    const extraHuevo = rep.huevo.filter(m=>!vistos.has(slugObjeto(m)))
+      .map(m=>op(m, 'huevo'));
     $('#listaMov').innerHTML = [
-      ...porNivel.map(m=>`<option value="${esc(m)}">por nivel</option>`),
-      ...extra(rep.mt, 'MT'), ...extra(rep.huevo, 'huevo')
+      ...porNivel.map(m=>op(m, 'por nivel')), ...extraMt, ...extraHuevo
     ].join('');
     $('#movInfo').innerHTML =
         `<b>${esc(especie)}</b> a nivel ${nivel}: <b>${porNivel.length}</b> por nivel`
@@ -7227,7 +7309,8 @@ async function montarMovimientos(t){
       + (rep.huevo.length ? ` · ${rep.huevo.length} de huevo` : '')
       + '. Puede saber 4 a la vez.'
       + (rep.siguiente ? ` Al llegar al <b>nivel ${rep.siguiente}</b> se abren más.` : '');
-    const permitidos = new Set([...porNivel, ...rep.mt, ...rep.huevo].map(x=>slugObjeto(x)));
+    const permitidos = new Set(
+      [...porNivel, ...rep.mt.map(x=>x.mov), ...rep.huevo].map(x=>slugObjeto(x)));
     const revisar = ()=>{
       let fuera = 0;
       for(let i=0;i<4;i++){
