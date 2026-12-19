@@ -136,6 +136,11 @@ dialog[open]{animation:brotar .16s ease both}
 #capaAreas{position:absolute;inset:0;pointer-events:none}
 #capaAreas svg{width:100%;height:100%;display:block;overflow:visible}
 #capaAreas.activa{pointer-events:auto;cursor:crosshair}
+/* Con una herramienta de señalización activa las fichas se vuelven
+   intraspasables al ratón: así trazar por encima de un token no abre su
+   editor sin querer. Vuelven a su sitio al soltar la herramienta. */
+body.senalando .tk{pointer-events:none}
+body.senalando #tablero{cursor:crosshair}
 #capaPings{position:absolute;inset:0;pointer-events:none;z-index:40}
 body.escaneando #tablero{outline:4px solid #e0524f;outline-offset:3px}
 body.escaneando #capaTokens{cursor:crosshair}
@@ -661,6 +666,24 @@ html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
 #dEntGlosario summary{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);
   cursor:pointer;padding:5px 0}
 #dEntGlosario .rasgo{margin-top:5px}
+.expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
+  border-radius:3px;overflow:hidden;margin-bottom:6px}
+.expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
+html[data-tema="oscuro"] .expbarra>div{background:var(--p-claro)}
+.expbarra>span{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:'Silkscreen',monospace;font-size:9px;color:var(--txt);mix-blend-mode:normal}
+.expfilas{display:grid;gap:4px}
+.expfila{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;
+  border:2px solid var(--borde);background:var(--arena-hueso);padding:5px 7px;border-radius:3px}
+.expfila b{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo)}
+.expfila span{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
+.expfila button{font-family:'Silkscreen',monospace;font-size:8px;padding:4px 7px;
+  border:2px solid var(--borde);background:var(--arena);color:var(--titulo);cursor:pointer;border-radius:3px}
+.exptabla{width:100%;border-collapse:collapse;font-family:'Alegreya Sans',sans-serif;font-size:11px}
+.exptabla th{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-2);text-align:left;
+  padding:3px 5px;border-bottom:2px solid var(--borde)}
+.exptabla td{padding:3px 5px;border-bottom:1px solid var(--borde);color:var(--txt)}
+.exptabla tr.aqui td{background:var(--arena);color:var(--titulo);font-weight:bold}
 .tirstats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
 .tirstats div{text-align:center;border:2px solid var(--borde);background:var(--arena-hueso);
   padding:6px 2px;border-radius:3px}
@@ -1136,7 +1159,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v18 · glosario</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v19 · experiencia</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1203,6 +1226,25 @@ footer code,footer b{color:#fff}
       <p class="nota">PS sugeridos = nivel × promedio del dado. Puedes reasignar el dueño después tocando el token.</p>
     </div></details>
 
+    <details class="acc solodm"><summary>EXPERIENCIA</summary><div class="cnt2">
+      <p class="nota">Derrotar a un Pokémon da <b>200 × su nivel × su SR</b>. Calcula aquí y repártelo.</p>
+      <div class="fila">
+        <div style="flex:2"><label for="expEsp">POKÉMON DERROTADO</label>
+          <input id="expEsp" list="listaPk" placeholder="Manectric" autocomplete="off"></div>
+        <div style="flex:1"><label for="expNiv">NIVEL</label>
+          <input id="expNiv" type="number" min="1" max="20" value="10"></div>
+      </div>
+      <div id="expCalc" class="rasgo" style="margin:6px 0"></div>
+      <label for="expEntre">REPARTIR</label>
+      <select id="expEntre">
+        <option value="todos">Dividido entre los marcados</option>
+        <option value="uno">Completo a cada marcado</option>
+      </select>
+      <div id="expLista" class="expfilas" style="margin-top:8px"></div>
+      <div class="fila"><button class="bt rosa" id="expRepartir" style="flex:1">REPARTIR</button></div>
+      <details style="margin-top:8px"><summary style="font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);cursor:pointer;padding:5px 0">¿CÓMO FUNCIONA LA EXPERIENCIA?</summary>
+        <div id="expAyuda"></div></details>
+    </div></details>
     <details class="acc solodm" id="panelMapa" open><summary>MAPA</summary><div class="cnt2">
       <label>REGIÓN</label>
       <div class="segm" id="segRegion">
@@ -1700,6 +1742,17 @@ footer code,footer b{color:#fff}
     </div>
     <div class="fila">
       <div style="flex:1"><label for="dDmg">FÓRMULA DE DAÑO</label><input id="dDmg" placeholder="2d6+3"></div>
+    </div>
+    <div id="dExpWrap" style="display:none">
+      <label>EXPERIENCIA</label>
+      <p class="statnota" id="dExpNota"></p>
+      <div class="expbarra"><div id="dExpRelleno"></div><span id="dExpTexto"></span></div>
+      <div class="fila">
+        <div style="flex:2"><input id="dExp" type="number" min="0" step="1" placeholder="0"></div>
+        <button class="bt" data-exp="+" style="font-size:9px">AÑADIR</button>
+        <button class="bt" data-exp="=" style="font-size:9px">FIJAR</button>
+      </div>
+      <p class="statnota" id="dExpAviso"></p>
     </div>
     <label>CARACTERÍSTICAS</label>
     <p class="statnota" id="dStatsNota">Por defecto 10 en todo, que es modificador +0.</p>
@@ -2468,6 +2521,8 @@ function abrirDlg(t){
   }
   montarMovimientos(t);
   pintarStats(t);
+  sincronizarStatsEntrenador(t, 'leer');
+  pintarExp(t);
   ajustarObjetoYShiny(t);
   if($('#dStatsNota')) $('#dStatsNota').textContent =
     'Por defecto 10 en todo, que es modificador +0.';
@@ -2544,6 +2599,7 @@ $('#dOk').onclick=()=>{
   t.atk=+$('#dAtk').value||0; t.dmg=$('#dDmg').value.trim();
   t.objeto = esFichaPokemon(t) ? objetoTmp : null;   // sólo los Pokémon llevan objeto
   t.stats  = leerStats();
+  sincronizarStatsEntrenador(t, 'escribir');
   t.shiny  = !!($('#dShiny') && $('#dShiny').checked);
   if(t.especie) t.movs = [0,1,2,3].map(i=>$('#dMov'+i).value.trim()).filter(Boolean);
   /* El Pokémon guardado tiene que recibir TODO lo que se acaba de editar.
@@ -3004,7 +3060,12 @@ function irAlEscenario(n){
   S.niebla = S.nieblas[n] || [];            // y la niebla que tenía este escenario
   const an = m[0].length, al = m.length;
   S.tokens.forEach(t=>{ t.x=Math.min(t.x,an-1); t.y=Math.min(t.y,al-1); });
-  pintar(); enviar('estado',S);
+  pintar();
+  enviar('estado',S);
+  // Y un aviso propio, pequeño, para que el cambio de escenario no dependa
+  // de que el guardado en la base llegue a tiempo.
+  if(soyDM && canal) canal.send({type:'broadcast', event:'op',
+    payload:{tipo:'escenario', dato:{nombre:n}, de:yo}});
   if((S.objetos||[]).includes('mapa')) abrirMapaN(true);
 }
 $('#traerJugadoresPokemon').onclick = ()=>{
@@ -3217,6 +3278,7 @@ document.querySelectorAll('#herr [data-t]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#herr button').forEach(x=>x.classList.toggle('on', x.dataset.t===herramienta && herramienta));
   $('#capaAreas').classList.toggle('activa', !!herramienta);
   $('#capaAreas').classList.toggle('borrando', herramienta==='borrador');
+  document.body.classList.toggle('senalando', !!herramienta);
 });
 function borrarEn(e){
   const g=e.target.closest('g[data-id]');
@@ -3693,10 +3755,17 @@ function escucharPartida(){
 
 function guardarPartida(silencioso){
   if(!sb || !partida || !soyDM) return;
-  if(silencioso) guardarCallado = true;
+  /* La bandera iba al revés y se quedaba pegada: un guardado callado (mover
+     una ficha) dejaba guardarCallado en true, y si justo después venía un
+     cambio ruidoso —cambiar de escenario, por ejemplo— los 450 ms de espera
+     los juntaban en un solo guardado que salía callado. Resultado: el mapa
+     cambiaba para el director y no para nadie más.
+     Ahora se cuenta al revés: basta UNA llamada ruidosa para que el guardado
+     avise a todos. */
+  if(!silencioso) avisarAlGuardar = true;
   clearTimeout(guardando);
   guardando = setTimeout(async ()=>{
-    const callado = guardarCallado; guardarCallado = false;
+    const callado = !avisarAlGuardar; avisarAlGuardar = false;
     const { error } = await sb.from('partidas')
       .update({ estado: S, actualizado: new Date().toISOString() })
       .eq('id', partida.id);
@@ -5847,10 +5916,24 @@ function pintarPanelEnt(){
   $$('#dEntTabs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.et===entTab)));
 
   if(entTab === 'prog'){
-    c.innerHTML = `<table class="tablaniv"><thead><tr>
-      <th>NV</th><th>COMP</th><th>SLOTS</th><th>SR</th><th>RASGOS</th></tr></thead><tbody>`
+    const exp = expDe(f), falta = expQueFalta(exp, e.nivel);
+    c.innerHTML =
+        `<h4>TU EXPERIENCIA</h4>`
+      + `<div class="rasgo"><div class="rt"><span>${fmtExp(exp)} EXP</span>
+          <span class="rn">nivel ${e.nivel}</span></div>`
+      + (e.nivel >= 20
+          ? `<p>Estás en el nivel máximo.</p>`
+          : `<p>Te faltan <b>${fmtExp(falta)} EXP</b> para el nivel ${e.nivel+1},
+               que pide <b>${fmtExp(expParaNivel(e.nivel+1))}</b> acumulados.</p>`
+            + (nivelPorExp(exp) > e.nivel
+                ? `<p><b>Ya tienes experiencia de sobra: puedes pulsar SUBIR DE NIVEL.</b></p>` : ''))
+      + `<p>La experiencia se ajusta desde el editor de tu pieza en el tablero.</p></div>`
+      + `<h4>TABLA DE NIVELES</h4>`
+      + `<table class="tablaniv"><thead><tr>
+      <th>NV</th><th>EXP</th><th>COMP</th><th>SLOTS</th><th>SR</th><th>RASGOS</th></tr></thead><tbody>`
       + ENT.niveles.map(n=>`<tr class="${n.nv===e.nivel?'aqui':(n.nv<e.nivel?'pasado':'')}">
-          <td>${n.nv}</td><td>${signo(competenciaP5E(n.nv))}</td><td>${n.slots}</td>
+          <td>${n.nv}</td><td>${fmtExp(expParaNivel(n.nv))}</td>
+          <td>${signo(competenciaP5E(n.nv))}</td><td>${n.slots}</td>
           <td>${n.sr}</td><td>${esc(n.r.join(' · '))}</td></tr>`).join('')
       + '</tbody></table>';
     return;
@@ -6265,6 +6348,201 @@ if($('#dNivReiniciar')) $('#dNivReiniciar').onclick = reiniciarAsistente;
 if($('#dNivCancelar'))  $('#dNivCancelar').onclick  = ()=>{ NIV=null; $('#dlgNiv').close(); };
 if($('#dNivX'))         $('#dNivX').onclick         = ()=>{ NIV=null; $('#dlgNiv').close(); };
 
+
+/* ===================== EXPERIENCIA (Pokémon 5e) =====================
+   Tabla y fórmula del manual, no inventadas:
+     · experiencia acumulada necesaria para estar en cada nivel
+     · experiencia que da derrotar a un Pokémon: 200 × nivel × SR (reglas 2024)
+   El SR sale de poke5e-datos.json, que ya tiene los 1151 Pokémon. */
+const EXP_NIVEL = [0,200,800,2000,6000,12000,20000,30000,44000,62000,
+                   82000,104000,128000,158000,194000,234000,278000,326000,382000,450000];
+const expParaNivel   = nv => EXP_NIVEL[Math.max(1,Math.min(20,nv|0)) - 1] || 0;
+const expQueFalta    = (exp, nv) => nv >= 20 ? 0 : Math.max(0, expParaNivel(nv+1) - (+exp||0));
+const expOtorgada    = (nivel, sr) => Math.round(200 * (+nivel||1) * (+sr||0));
+const fmtExp         = n => (+n||0).toLocaleString('es-CO');
+/* El nivel que corresponde a una cantidad de experiencia. */
+function nivelPorExp(exp){
+  let nv = 1;
+  for(let i = 0; i < EXP_NIVEL.length; i++) if((+exp||0) >= EXP_NIVEL[i]) nv = i + 1;
+  return nv;
+}
+/* SR de una especie, o null si no la conocemos. */
+function srDeEspecie(especie){
+  if(!P5E || !P5E.hay) return null;
+  const id = idP5E(especie);
+  if(!id || !P5E.pkm[id]) return null;
+  const sr = P5E.pkm[id].sr;
+  return (sr === null || sr === undefined) ? null : sr;
+}
+const srTexto = sr => sr === null ? '?' :
+  (sr === 0.125 ? '1/8' : sr === 0.25 ? '1/4' : sr === 0.5 ? '1/2' : String(sr));
+
+/* Dónde vive la experiencia de una ficha. Los NPC no llevan. */
+function llevaExp(f){
+  if(!f) return false;
+  if(f.esNpcFicha) return false;
+  if(f.especie) return true;                      // Pokémon
+  return !!(f.jugador || f.dueno);                // entrenador de alguien
+}
+function expDe(f){
+  if(!f) return 0;
+  return +f.exp || 0;
+}
+function darExp(f, cuanto, motivo){
+  if(!f || !llevaExp(f)) return null;
+  const antes = expDe(f);
+  const nvAntes = f.ent ? f.ent.nivel : (f.nivel || 1);
+  f.exp = Math.max(0, antes + (+cuanto||0));
+  const nvAhora = nivelPorExp(f.exp);
+  const subio = nvAhora > nvAntes;
+  return { antes, ahora:f.exp, nvAntes, nvAhora, subio, motivo:motivo||'' };
+}
+
+/* ---------- experiencia dentro del editor de ficha ---------- */
+function fichaDeEditado(t){
+  if(!t) return null;
+  if(t.esNpc || t.esNpcPk) return null;            // los NPC no llevan experiencia
+  if(t.esPk) return t.esPk;                        // Pokémon guardado del jugador
+  return (S.fichas||[]).find(x=>x.tokenId === t.id) || null;
+}
+function pintarExp(t){
+  const w = $('#dExpWrap'); if(!w) return;
+  const f = fichaDeEditado(t);
+  const esNpc = !!(t && (t.esNpc || t.esNpcPk));
+  if(!f || esNpc || !llevaExp(f)){ w.style.display='none'; return; }
+  w.style.display='block';
+  const exp = expDe(f);
+  const nv = f.ent ? f.ent.nivel : (f.nivel || t.nivel || 1);
+  const base = expParaNivel(nv), techo = expParaNivel(Math.min(20, nv+1));
+  const falta = expQueFalta(exp, nv);
+  const pct = nv >= 20 ? 100 : Math.max(0, Math.min(100, ((exp - base) / Math.max(1, techo - base)) * 100));
+  $('#dExpRelleno').style.width = pct.toFixed(1) + '%';
+  $('#dExpTexto').textContent = nv >= 20
+    ? fmtExp(exp) + ' EXP · NIVEL MÁXIMO'
+    : fmtExp(exp) + ' / ' + fmtExp(techo) + ' EXP';
+  const esp = t.especie || f.especie || '';
+  const sr = esp ? srDeEspecie(esp) : null;
+  $('#dExpNota').innerHTML = esp
+    ? `${esc(f.nombre||t.nombre)} · nivel ${nv}${sr!==null?` · SR ${srTexto(sr)}`:''}`
+      + (sr!==null?` · derrotarlo da <b>${fmtExp(expOtorgada(nv, sr))} EXP</b>`:'')
+    : `${esc(f.nombre||t.nombre)} · entrenador de nivel ${nv}`;
+  $('#dExpAviso').innerHTML = nv >= 20
+    ? 'Nivel máximo alcanzado.'
+    : `Le faltan <b>${fmtExp(falta)} EXP</b> para el nivel ${nv+1}.`
+      + (nivelPorExp(exp) > nv ? ' <b>¡Ya puede subir!</b>' : '');
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('#dExpWrap [data-exp]');
+  if(!b || !editando) return;
+  const f = fichaDeEditado(editando); if(!f || !llevaExp(f)) return;
+  const n = +$('#dExp').value || 0;
+  if(b.dataset.exp === '=') f.exp = Math.max(0, n);
+  else {
+    const r = darExp(f, n, 'ajuste');
+    if(r && r.subio) anotar(`<b>${esc(f.nombre||'')}</b> alcanza la experiencia del `
+      + `<b>nivel ${r.nvAhora}</b>`);
+  }
+  $('#dExp').value = '';
+  pintarExp(editando);
+  enviar(soyDM ? 'estado' : 'ficha', soyDM ? S : f);
+});
+
+
+/* ---------- calculadora de experiencia del director ---------- */
+function quienRecibeExp(){
+  return (S.fichas||[]).filter(f=>llevaExp(f) && !f.esNpcFicha);
+}
+function pintarCalcExp(){
+  const c = $('#expCalc'); if(!c) return;
+  const esp = $('#expEsp').value.trim();
+  const nv  = Math.max(1, Math.min(20, +$('#expNiv').value || 1));
+  const sr  = esp ? srDeEspecie(esp) : null;
+  if(!esp){
+    c.innerHTML = '<p>Escribe la especie derrotada para calcular la experiencia.</p>';
+    c.dataset.total = '0';
+  } else if(sr === null){
+    c.innerHTML = `<p>No encuentro <b>${esc(esp)}</b> en los datos de Poké 5e, así que no sé su SR. `
+      + 'Puedes repartir una cantidad a mano desde el editor de cada ficha.</p>';
+    c.dataset.total = '0';
+  } else {
+    const total = expOtorgada(nv, sr);
+    c.innerHTML = `<div class="rt"><span>${esc(esp)}</span><span class="rn">SR ${srTexto(sr)}</span></div>`
+      + `<p>200 × ${nv} × ${srTexto(sr)} = <b>${fmtExp(total)} EXP</b></p>`;
+    c.dataset.total = String(total);
+  }
+  pintarListaExp();
+}
+function pintarListaExp(){
+  const c = $('#expLista'); if(!c) return;
+  const lista = quienRecibeExp();
+  if(!lista.length){ c.innerHTML = '<p class="nota">No hay fichas de jugador ni de Pokémon en la mesa.</p>'; return; }
+  c.innerHTML = lista.map(f=>{
+    const nv = f.ent ? f.ent.nivel : (f.nivel || 1);
+    const exp = expDe(f), falta = expQueFalta(exp, nv);
+    const puede = nivelPorExp(exp) > nv;
+    return `<label class="expfila">
+      <span><b>${esc(f.nombre||'—')}</b><br>${f.especie?esc(f.especie)+' · ':''}nivel ${nv} · ${fmtExp(exp)} EXP`
+      + (nv>=20 ? ' · máximo' : ` · faltan ${fmtExp(falta)}`)
+      + (puede ? ' · <b>puede subir</b>' : '') + `</span>
+      <input type="checkbox" data-expfi="${f.id}" checked>
+    </label>`;
+  }).join('');
+}
+setTimeout(()=>{ if($('#expLista')) pintarCalcExp(); }, 1500);
+if($('#expEsp')) $('#expEsp').addEventListener('input', pintarCalcExp);
+if($('#expNiv')) $('#expNiv').addEventListener('input', pintarCalcExp);
+if($('#expEntre')) $('#expEntre').addEventListener('change', pintarListaExp);
+if($('#expRepartir')) $('#expRepartir').onclick = ()=>{
+  const total = +($('#expCalc').dataset.total || 0);
+  if(!total){ alert('Primero calcula la experiencia: escribe la especie derrotada y su nivel.'); return; }
+  const marcados = $$('#expLista [data-expfi]:checked').map(x=>x.dataset.expfi);
+  if(!marcados.length){ alert('Marca al menos una ficha.'); return; }
+  const dividir = $('#expEntre').value === 'todos';
+  const cada = dividir ? Math.floor(total / marcados.length) : total;
+  const subieron = [];
+  marcados.forEach(id=>{
+    const f = (S.fichas||[]).find(x=>x.id===id); if(!f) return;
+    const r = darExp(f, cada, 'combate');
+    if(r && r.subio) subieron.push(`${f.nombre} → nivel ${r.nvAhora}`);
+  });
+  anotar(`<b>${fmtExp(cada)} EXP</b> para ${marcados.length} ficha(s)`
+    + (dividir && marcados.length>1 ? ` (${fmtExp(total)} repartidos)` : '')
+    + (subieron.length ? `<br>Pueden subir: <b>${esc(subieron.join(' · '))}</b>` : ''));
+  pintarListaExp(); pintar();
+  enviar('estado', S);
+};
+/* Explicación, con los números del manual. */
+function pintarAyudaExp(){
+  const c = $('#expAyuda'); if(!c || c.dataset.listo) return;
+  c.dataset.listo = '1';
+  c.innerHTML =
+      `<div class="rasgo"><div class="rt"><span>Cuánta se gana</span><span class="rn">reglas 2024</span></div>
+        <p>Por cada Pokémon derrotado: <b>200 × su nivel × su SR</b>.</p>
+        <p>Un Manectric de nivel 10 (SR 9) da <b>18.000 EXP</b>. Un Caterpie de nivel 3 (SR 1/8)
+           da <b>75</b>. La diferencia es enorme a propósito: el SR mide lo fuerte que es la especie.</p>
+        <p>Si el combate lo pelearon varios, se reparte entre ellos. Esa es la costumbre de 5e;
+           el manual no obliga, así que en tu mesa puedes darlo completo a cada uno.</p></div>`
+    + `<div class="rasgo"><div class="rt"><span>Cuánta hace falta</span><span class="rn">acumulada</span></div>
+        <p>La experiencia es <b>acumulada</b>, no se gasta. Esta tabla dice cuánta hay que tener
+           para estar en cada nivel.</p>
+        <table class="exptabla"><thead><tr><th>NV</th><th>EXP</th><th>NV</th><th>EXP</th></tr></thead><tbody>`
+      + Array.from({length:10}, (_,i)=>`<tr><td>${i+1}</td><td>${fmtExp(EXP_NIVEL[i])}</td>`
+          + `<td>${i+11}</td><td>${fmtExp(EXP_NIVEL[i+10])}</td></tr>`).join('')
+      + `</tbody></table></div>`
+    + `<div class="rasgo"><div class="rt"><span>Entrenadores y Pokémon</span><span class="rn">dos cosas</span></div>
+        <p>Los <b>Pokémon</b> suben con esta tabla y con esta experiencia.</p>
+        <p>El <b>entrenador</b>, en cambio, no tiene experiencia propia en el manual: su nivel sale de
+           la suma de niveles de sus Pokémon. El tablero te deja llevarle experiencia igualmente, por si
+           prefieres manejarlo así en tu mesa; si no la usas, sube su nivel a mano y ya está.</p></div>`
+    + `<div class="rasgo"><div class="rt"><span>Los NPC no llevan</span><span class="rn">a propósito</span></div>
+        <p>Las plantillas de NPC y sus Pokémon no tienen seguimiento de experiencia: les pones el nivel
+           que quieras y listo. La experiencia es cosa de los jugadores.</p></div>`;
+}
+if($('#expAyuda')) {
+  const det = $('#expAyuda').closest('details');
+  if(det) det.addEventListener('toggle', ()=>{ if(det.open) pintarAyudaExp(); });
+}
+
 /* ---------- iconos de los estados alterados ----------
    SVG en línea, sin dependencias ni imágenes externas. Cada uno se dibuja
    en blanco sobre el color del estado, así que se lee a cualquier tamaño. */
@@ -6376,6 +6654,31 @@ function nombreMostrado(t, mov){
   if(esMovEstado(mov)) return MAXGUARDIA;
   const tipo = tipoMovSync(mov);
   return (tipo && MAXMOV[tipo]) ? MAXMOV[tipo] : mov;
+}
+
+/* Las características de un entrenador viven en su ficha completa. El editor
+   de la pieza las lee de ahí y las devuelve ahí, en vez de llevar una copia
+   aparte que pudiera quedarse en 10 y pisar lo repartido. */
+function fichaEntrenadorDe(t){
+  if(!t || esFichaPokemon(t) || t.esNpc || t.esNpcPk || t.esPk) return null;
+  const f = (S.fichas||[]).find(x=>x.tokenId === t.id && !x.especie);
+  return (f && f.ent) ? f : null;
+}
+function sincronizarStatsEntrenador(t, modo){
+  const f = fichaEntrenadorDe(t); if(!f) return;
+  if(modo === 'leer'){
+    const st = statsDe(f.ent);
+    for(const [k, , idIn] of CARACS){ const n = $('#'+idIn); if(n) n.value = st[k]; }
+    pintarModsStats();
+    const nota = $('#dStatsNota');
+    if(nota) nota.textContent = 'Estas son las de tu ficha completa de entrenador: '
+      + 'lo que cambies aquí se guarda allí.';
+  } else {
+    f.ent.stats = leerStats();
+    t.stats = Object.assign({}, f.ent.stats);
+    if(t.nivel && f.ent.nivel < t.nivel) f.ent.nivel = t.nivel;
+    if(entEditando && entEditando.id === f.id) pintarEnt();
+  }
 }
 /* ---------- características y shiny en el editor ---------- */
 function pintarModsStats(){
@@ -7603,7 +7906,7 @@ function enviar(tipo,dato){
   catch(err){ console.warn('envío', tipo, err); }
 }
 
-let syncPendiente = null, syncEsperando = false, syncOtraVez = false, guardarCallado = false;
+let syncPendiente = null, syncEsperando = false, syncOtraVez = false, avisarAlGuardar = false;
 async function recargarEstado(){
   if(!sb || !partida || soyDM) return;
   if(drag){ syncEsperando = true; return; }        // no interrumpir un arrastre
@@ -7703,6 +8006,13 @@ function recibir({tipo,dato,de}){
     S.fichas=(S.fichas||[]).filter(x=>x.id!==dato.ficha);
     if(dato.token) S.tokens=(S.tokens||[]).filter(x=>x.id!==dato.token);
     pintar(); if(soyDM) guardarPartida(true); return; }
+  if(tipo==='escenario'){
+    if(!soyDM && dato && dato.nombre && dato.nombre !== S.nombreMapa){
+      // El estado completo llega aparte; esto solo garantiza que nadie se
+      // quede mirando el escenario anterior si ese mensaje tarda.
+      recargarEstado();
+    }
+    return; }
   if(tipo==='areaClear'){ S.areas=[];
     dibujarAreas(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='tokenUpd'){
@@ -7722,8 +8032,16 @@ function recibir({tipo,dato,de}){
     return; }
   if(tipo==='token'){ if(!S.tokens.some(t=>t.id===dato.id))S.tokens.push(dato);
     pintar(); if(soyDM) guardarPartida(true); return; }
-  if(tipo==='ficha'){ const i=S.fichas.findIndex(f=>f.id===dato.id||(f.nombre===dato.nombre&&!f.especie&&!dato.especie));
-    i>=0?S.fichas[i]=dato:S.fichas.push(dato); pintar(); if(soyDM) guardarPartida(true); return; }
+  if(tipo==='ficha'){
+    const i=S.fichas.findIndex(f=>f.id===dato.id||(f.nombre===dato.nombre&&!f.especie&&!dato.especie));
+    // La ficha de entrenador solo la escribe su dueño. Si la copia que llega
+    // no la trae, se conserva la que hay: así ninguna versión vieja puede
+    // borrar nivel, senda ni características.
+    if(i>=0){
+      if(S.fichas[i].ent && !dato.ent) dato.ent = S.fichas[i].ent;
+      S.fichas[i]=dato;
+    } else S.fichas.push(dato);
+    pintar(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='quitarPieza'){
     S.tokens=S.tokens.filter(t=>t.id!==dato.tokenId);
     const f=S.fichas.find(x=>x.tokenId===dato.tokenId); if(f) f.enIniciativa=false;
