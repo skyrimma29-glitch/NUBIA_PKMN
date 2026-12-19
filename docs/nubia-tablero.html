@@ -638,6 +638,41 @@ html[data-tema="oscuro"] .etqent{background:var(--p-claro);color:#0B2340}
 .nivcar .bts button:disabled{opacity:.35;cursor:not-allowed}
 .nivsaldo{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);margin-bottom:8px}
 .nivresumen li{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:var(--txt);margin-bottom:3px}
+/* ---- interruptor de «quiero jugar» ---- */
+.jugartoggle{gap:9px;align-items:flex-start;border:2px solid var(--borde);
+  background:var(--arena-hueso);padding:8px 9px;border-radius:3px;margin-bottom:9px}
+.solodm.jugartoggle{display:none}
+body.dm .solodm.jugartoggle{display:flex}
+.jugartoggle>div b{display:block;font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo)}
+.jugartoggle>div span{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2)}
+.sw{position:relative;flex:0 0 auto;width:38px;height:21px;margin:1px 0 0;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw .pista{position:absolute;inset:0;background:var(--arena);border:2px solid var(--borde);
+  border-radius:11px;transition:background .15s,border-color .15s}
+.sw .pista::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;
+  background:var(--txt-3);transition:transform .15s,background .15s}
+.sw input:checked+.pista{background:var(--tinta);border-color:var(--tinta)}
+.sw input:checked+.pista::after{transform:translateX(17px);background:#fff}
+.sw input:focus-visible+.pista{outline:2px solid var(--titulo);outline-offset:2px}
+html[data-tema="oscuro"] .sw input:checked+.pista{background:var(--p-claro);border-color:var(--p-claro)}
+html[data-tema="oscuro"] .sw input:checked+.pista::after{background:#0B2340}
+/* ---- tirada de características ---- */
+.tirstats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
+.tirstats div{text-align:center;border:2px solid var(--borde);background:var(--arena-hueso);
+  padding:6px 2px;border-radius:3px}
+.tirstats b{display:block;font-family:'Silkscreen',monospace;font-size:15px;color:var(--titulo)}
+.tirstats span{font-family:'Silkscreen',monospace;font-size:7px;color:var(--txt-2)}
+.tirstats i{display:block;font-family:'Alegreya Sans',sans-serif;font-size:10px;
+  color:var(--txt-3);font-style:normal;margin-top:2px}
+.tirnota{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2);margin:0 0 8px}
+/* ---- descripción de la especialización elegida ---- */
+.espdesc{border:2px solid var(--borde);background:var(--arena);padding:7px 9px;border-radius:3px;
+  margin-bottom:8px;display:grid;gap:3px}
+.espdesc .t{font-family:'Silkscreen',monospace;font-size:9px;color:var(--titulo);
+  display:flex;align-items:center;gap:5px}
+.espdesc .t::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tc);
+  border:1px solid var(--tinta);flex:0 0 auto}
+.espdesc p{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt);margin:0;line-height:1.35}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
 .stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--txt-3);margin:0}
@@ -1097,7 +1132,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v16 · acceso</div>
+  <div class="estado" id="version" title="Versión del tablero. Si no coincide con la que esperas, recarga con Ctrl+Shift+R.">v17 · panel único</div>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1105,7 +1140,6 @@ footer code,footer b{color:#fff}
 
   <!-- ================= IZQUIERDA ================= -->
   <div>
-    <div class="aviso solojug">Estás como <b>jugador</b>. Las herramientas de mapa, niebla y Pokémon aparecen al pulsar <b>SOY EL DIRECTOR</b> arriba.</div>
 
     <div id="perfilHueco"></div>
     <div id="perfil">
@@ -1116,7 +1150,12 @@ footer code,footer b{color:#fff}
       </div>
     </div>
 
-    <details class="acc" open><summary>FICHAS EN EL TABLERO</summary><div class="cnt2">
+    <details class="acc" open id="accEnt"><summary>TU FICHA DE ENTRENADOR</summary><div class="cnt2">
+      <div class="solodm jugartoggle">
+        <label class="sw"><input type="checkbox" id="dmJuega"><span class="pista"></span></label>
+        <div><b>QUIERO JUGAR EN LA PARTIDA</b>
+          <span>Actívalo si además de dirigir vas a llevar tu propio entrenador.</span></div>
+      </div>
       <div id="panelFichaJug" style="display:none"></div>
       <div id="panelCrearFicha">
         <label for="tkNom">NOMBRE</label>
@@ -1125,13 +1164,23 @@ footer code,footer b{color:#fff}
           <input id="tkColor" type="color" value="#3566AB" style="width:48px;height:34px;padding:2px">
           <input id="tkArch" type="file" accept="image/*" style="flex:1;min-width:0;padding:4px">
         </div>
-        <div class="fila"><button class="bt rosa" id="crearTk">CREAR FICHA</button></div>
+        <div class="fila">
+          <div style="flex:1"><label for="tkPv">PS</label><input id="tkPv" type="number" min="1" value="10"></div>
+          <div style="flex:1"><label for="tkPvMax">MÁX</label><input id="tkPvMax" type="number" min="1" value="10"></div>
+        </div>
+        <div class="fila"><button class="bt rosa" id="crearTk" style="flex:1">CREAR MI FICHA</button></div>
       </div>
-      <div class="fila">
-        <button class="bt" id="editarSel">EDITAR SELECCIÓN</button>
-        <button class="bt" id="borrarSel">BORRAR</button>
+      <div class="fila" id="accionesEnt">
+        <button class="bt" id="abrirFichaEnt" style="flex:1;border-color:var(--fucsia);color:var(--fucsia)">FICHA COMPLETA</button>
       </div>
-      <p class="nota">Toca una ficha del tablero para abrir su editor: ahí cambias imagen, dueño, nivel y PS. Arrastrar la mueve sin abrir nada.</p>
+      <div class="fila"><button class="bt" id="publicarEnt" style="flex:1">PUBLICAR EN LA MESA</button></div>
+      <div class="fila"><button class="bt" id="borrarFichaEnt" style="flex:1;border-color:var(--fucsia);color:var(--fucsia)">BORRAR FICHA</button></div>
+      <div class="fila solodm">
+        <button class="bt" id="editarSel" style="flex:1">EDITAR SELECCIÓN</button>
+        <button class="bt" id="borrarSel">BORRAR PIEZA</button>
+      </div>
+      <p class="nota">Origen, senda, especializaciones y <b>subir de nivel</b> están en FICHA COMPLETA.
+        Toca una pieza del tablero para abrir su editor; arrastrarla la mueve sin abrir nada.</p>
     </div></details>
 
     <details class="acc solodm"><summary>AÑADIR POKÉMON</summary><div class="cnt2">
@@ -1294,19 +1343,14 @@ footer code,footer b{color:#fff}
 
   <!-- ================= DERECHA ================= -->
   <div>
-    <details class="acc" open><summary>TU FICHA DE ENTRENADOR</summary><div class="cnt2">
+    <details class="acc"><summary>IMPORTAR DESDE POKE5E</summary><div class="cnt2">
       <label for="fchPoke">ENLACE DE POKE5E</label>
       <input id="fchPoke" placeholder="https://poke5e.app/trainers/…">
-      <p class="nota" id="fchInfo">Al publicar se intentarán importar nombre, PS e iniciativa desde Poke5e.</p>
-      <div class="fila" style="margin-top:8px">
-        <div style="flex:1"><label for="fchPv">PS</label><input id="fchPv" type="number" value="10"></div>
-        <div style="flex:1"><label for="fchPvMax">MÁX</label><input id="fchPvMax" type="number" value="10"></div>
-        <div style="flex:1"><label for="fchIni">INIC.</label><input id="fchIni" type="number" value="0"></div>
+      <p class="nota" id="fchInfo">Trae nombre, PS, iniciativa y los Pokémon del equipo.</p>
+      <div class="fila" style="display:none">
+        <input id="fchPv" type="number" value="10"><input id="fchPvMax" type="number" value="10"><input id="fchIni" type="number" value="0">
       </div>
-      <div class="fila"><button class="bt rosa" id="guardarFicha">PUBLICAR EN LA MESA</button></div>
-      <div class="fila"><button class="bt" id="abrirFichaEnt" style="flex:1">FICHA COMPLETA DE ENTRENADOR</button></div>
-      <p class="nota">Origen, senda, especializaciones y <b>subir de nivel</b>. También se abre desde el editor de tu pieza
-        y desde tu tarjeta del orden de combate. Las fichas de Pokémon no la usan.</p>
+      <div class="fila"><button class="bt" id="guardarFicha" style="flex:1">IMPORTAR</button></div>
     </div></details>
 
     <details class="acc" open><summary>ORDEN DE COMBATE</summary><div class="cnt2">
@@ -1589,6 +1633,10 @@ footer code,footer b{color:#fff}
         <div><label for="eWis">SAB</label><input id="eWis" type="number" min="1" max="30"><i id="eMWis">+0</i></div>
         <div><label for="eCha">CAR</label><input id="eCha" type="number" min="1" max="30"><i id="eMCha">+0</i></div>
       </div>
+      <div class="fila" style="margin-top:-2px">
+        <button class="bt" id="dEntTirar" style="flex:1;font-size:9px">LANZAR POR MIS CARACTERÍSTICAS</button>
+      </div>
+      <div id="dEntTirada" style="display:none"></div>
       <div class="entres" id="dEntResumen"></div>
     </div>
     <div class="entcol entder">
@@ -2611,23 +2659,62 @@ function reducir(file){
     fr.onerror=()=>res(''); fr.readAsDataURL(file);
   });
 }
+/* Crear MI ficha de entrenador: pieza en el tablero + ficha de personaje,
+   siempre las dos a la vez. Antes el director solo obtenía una pieza suelta
+   y por eso no tenía dónde subir de nivel. */
 $('#crearTk').onclick = async ()=>{
-  if(!soyDM && miFicha()){
-    alert('Ya tienes una ficha en la mesa. Elimínala primero si quieres crear otra.');
+  if(!yo){ alert('Escribe tu nombre arriba antes de crear tu ficha.'); return; }
+  if(miFicha()){
+    alert('Ya tienes una ficha de entrenador en la mesa. Bórrala primero si quieres crear otra.');
     return;
   }
-  const nom=$('#tkNom').value.trim()||(yo||'Ficha');
-  const f=$('#tkArch').files[0];
-  const img = f ? (await subirImagen(f,'fichas')) || (await reducir(f)) : '';
-  const t={ id:id8(), nombre:nom, color:$('#tkColor').value, img,
-            x:1, y:1, nivel:0, dueno: soyDM?'':yo };
+  const nom = $('#tkNom').value.trim() || yo;
+  const arch = $('#tkArch').files[0];
+  const img = arch ? (await subirImagen(arch,'fichas')) || (await reducir(arch)) : '';
+  const pvMax = Math.max(1, +$('#tkPvMax').value || 10);
+  const pv = Math.max(1, Math.min(pvMax, +$('#tkPv').value || pvMax));
+  const t = { id:id8(), nombre:nom, color:$('#tkColor').value, img,
+              x:1, y:1, nivel:1, dueno: yo };
   S.tokens.push(t);
-  if(!soyDM){
-    const f={ id:id8(), tokenId:t.id, nombre:nom, jugador:yo, dueno:yo, pv:10, pvMax:10, ini:0 };
-    S.fichas.push(f); enviar('ficha', f);
-  }
+  const fi = { id:id8(), tokenId:t.id, nombre:nom, jugador:yo, dueno:yo,
+               pv, pvMax, ini:0 };
+  S.fichas.push(fi);
+  entDe(fi);
   $('#tkNom').value=''; $('#tkArch').value='';
-  pintar(); enviar(soyDM?'estado':'token', soyDM?S:t);
+  pintar(); pintarPanelFicha();
+  enviar('token', t); enviar('ficha', fi);
+  if(soyDM) guardarPartida(true);
+};
+/* Publicar: mete la ficha en el orden de combate y avisa a la mesa. */
+$('#publicarEnt').onclick = ()=>{
+  const fi = miFicha();
+  if(!fi){ alert('Primero crea tu ficha.'); return; }
+  fi.enIniciativa = true;
+  pintar(); pintarPanelFicha();
+  enviar('ficha', fi);
+  if(soyDM) guardarPartida(true);
+  anotar(`<b>${esc(fi.nombre)}</b> se une a la mesa`);
+};
+/* Borrar de verdad, preguntando antes y nombrando lo que se pierde. */
+$('#borrarFichaEnt').onclick = ()=>{
+  const fi = miFicha();
+  if(!fi){ alert('No tienes ninguna ficha que borrar.'); return; }
+  const e = fi.ent;
+  const detalle = e
+    ? `\n\nSe perderá: nivel ${e.nivel}`
+      + (e.origen && ENT && ENT.porOrigen ? `, origen ${ENT.porOrigen[e.origen] ? ENT.porOrigen[e.origen].n : e.origen}` : '')
+      + (e.senda && ENT && ENT.porSenda ? `, senda ${ENT.porSenda[e.senda] ? ENT.porSenda[e.senda].n : e.senda}` : '')
+      + (e.esp && e.esp.length ? `, ${e.esp.length} especialización(es)` : '')
+      + ' y las características repartidas.'
+    : '';
+  if(!confirm(`¿Deseas genuinamente borrar la ficha de «${fi.nombre}»?${detalle}\n\nEsto no se puede deshacer.`)) return;
+  const idT = fi.tokenId;
+  S.fichas = S.fichas.filter(x=>x.id !== fi.id);
+  if(idT) S.tokens = S.tokens.filter(x=>x.id !== idT);
+  pintar(); pintarPanelFicha();
+  enviar('borrarFicha', {ficha:fi.id, token:idT||null});
+  if(soyDM) guardarPartida(true);
+  anotar(`<b>${esc(fi.nombre)}</b> ya no está en la mesa`, false);
 };
 $('#editarSel').onclick=()=>{
   const t=S.tokens.find(x=>x.id===sel);
@@ -3137,8 +3224,13 @@ document.querySelectorAll('#herr [data-t]').forEach(b=>b.onclick=()=>{
 function borrarEn(e){
   const g=e.target.closest('g[data-id]');
   if(!g || !g.dataset.id) return;
-  S.areas=S.areas.filter(a=>a.id!==g.dataset.id);
-  dibujarAreas(); enviar('estado',S);
+  const id = g.dataset.id;
+  S.areas=S.areas.filter(a=>a.id!==id);
+  dibujarAreas();
+  // Antes mandaba el estado entero, que el director descarta (solo lo aplica
+  // quien no es director), así que un borrado de jugador no llegaba a nadie.
+  enviar('areaDel', {id});
+  if(soyDM) guardarPartida(true);
 }
 $('#capaAreas').addEventListener('pointerdown', e=>{
   if(!herramienta) return;
@@ -3155,10 +3247,14 @@ $('#capaAreas').addEventListener('pointermove', e=>{
 $('#capaAreas').addEventListener('pointerup', ()=>{
   if(!trazo) return;
   const L=Math.hypot(trazo.d.x-trazo.o.x, trazo.d.y-trazo.o.y);
-  if(L>.3){ trazo.id=id8(); S.areas.push(trazo); enviar('area',trazo); }
+  if(L>.3){ trazo.id=id8(); S.areas.push(trazo); enviar('area',trazo);
+            if(soyDM) guardarPartida(true); }
   trazo=null; dibujarAreas();
 });
-$('#limpiarAreas').onclick=()=>{ S.areas=[]; dibujarAreas(); enviar('estado',S); };
+$('#limpiarAreas').onclick=()=>{
+  S.areas=[]; dibujarAreas(); enviar('areaClear', {});
+  if(soyDM) guardarPartida(true);
+};
 
 function soltarPing(p, txt){
   ponerPing(p, txt, yo);
@@ -3498,9 +3594,15 @@ addEventListener('keydown', e=>{ if(e.key==='Escape') $('#capaMapaN').classList.
 
 
 /* ===================== CUENTA, PARTIDA GUARDADA Y POKÉDEX ===================== */
-let escaneando = false, dexSet = new Set();
+let escaneando = false, dexSet = new Set(), partidaAnunciada = null;
 
+let cuentaArrancando = false;
 async function iniciarCuenta(){
+  if(!sb || cuentaArrancando) return;      // dos llamadas en paralelo avisaban dos veces
+  cuentaArrancando = true;
+  try{ return await iniciarCuentaReal(); } finally { cuentaArrancando = false; }
+}
+async function iniciarCuentaReal(){
   if(!sb) return;
   const { data:{ session } } = await sb.auth.getSession();
   cuenta = session?.user || null;
@@ -3534,7 +3636,11 @@ async function cargarPartida(reintento){
     S = Object.assign(S, data.estado);
     S.areas = S.areas||[]; S.objetos = S.objetos||[]; S.imgs = S.imgs||{}; S.piezas = S.piezas||{}; S.equipos = S.equipos||{}; S.npcs = S.npcs||[]; S.mochilas = S.mochilas||{}; S.dinero = S.dinero||{}; S.nieblas = S.nieblas||{}; S.propios = S.propios||{}; S.encuadres = S.encuadres||{}; S.region = S.region||'nubia'; S.turno = S.turno||{i:0,ronda:1};
     pintar();
-    anotar(`<b>Mesa restaurada</b> · ${esc(data.nombre)}`, false);
+    // Solo se anuncia la primera vez que se restaura esta partida.
+    if(partidaAnunciada !== data.id){
+      partidaAnunciada = data.id;
+      anotar(`<b>Mesa restaurada</b> · ${esc(data.nombre)}`, false);
+    }
   }
 }
 
@@ -3936,26 +4042,33 @@ function pintarPanelFicha(){
   const crear = $('#panelCrearFicha');
   if(!f){
     c.innerHTML=''; c.style.display='none';
-    if(crear) crear.style.display='block';
+    if(crear) crear.style.display = (soyDM && !$('#dmJuega').checked) ? 'none' : 'block';
+    const acc = $('#accionesEnt'); if(acc) acc.style.display='none';
+    const pub = $('#publicarEnt'), bor = $('#borrarFichaEnt');
+    if(pub) pub.disabled = true;
+    if(bor) bor.disabled = true;
     return;
   }
+  const pub = $('#publicarEnt'), bor = $('#borrarFichaEnt');
+  if(pub) pub.disabled = false;
+  if(bor) bor.disabled = false;
   c.style.display='block';
-  if(crear) crear.style.display = soyDM ? 'block' : 'none';
+  if(crear) crear.style.display = 'none';
+  const acc = $('#accionesEnt'); if(acc) acc.style.display='';
   const t = S.tokens.find(x=>x.id===f.tokenId);
   const ini=(f.nombre||'?').slice(0,2).toUpperCase();
   c.innerHTML = `
     <div class="fichaya">
       <div class="av" style="background:${t?t.color:'#3566AB'}">${(f.img||(t&&t.img))?`<img src="${f.img||t.img}" alt="">`:esc(ini)}</div>
-      <div><b>${esc(f.nombre)}</b><span>${f.pv} / ${f.pvMax} PS · iniciativa ${f.ini||0}</span></div>
+      <div><b>${esc(f.nombre)}</b><span>${f.pv} / ${f.pvMax} PS${
+        f.ent ? ' · nivel '+f.ent.nivel : ''}${
+        f.ent && f.ent.senda && ENT && ENT.porSenda && ENT.porSenda[f.ent.senda]
+          ? ' · '+esc(ENT.porSenda[f.ent.senda].n) : ''}</span></div>
     </div>
     <div class="fila" style="margin-top:9px">
-      ${t?'<button class="bt" id="editarMiFicha">EDITAR</button>'
-         :'<button class="bt rosa" id="alTablero">PONER EN EL TABLERO</button>'}
-      <button class="bt" id="borrarMiFicha" style="border-color:var(--fucsia);color:var(--fucsia)">ELIMINAR FICHA</button>
-    </div>
-    <p class="nota">${soyDM
-      ? 'Esta es tu propia ficha. Abajo puedes seguir creando fichas de NPC y enemigos.'
-      : 'Solo puedes tener una ficha de entrenador. Para crear otra, elimina esta primero.'}</p>`;
+      ${t?'<button class="bt" id="editarMiFicha" style="flex:1">EDITAR PIEZA</button>'
+         :'<button class="bt rosa" id="alTablero" style="flex:1">PONER EN EL TABLERO</button>'}
+    </div>`;
   if($('#editarMiFicha')) $('#editarMiFicha').onclick = ()=>{ sel=t.id; abrirDlg(t); };
   if($('#alTablero')) $('#alTablero').onclick = ()=>{
     if(S.tokens.some(x=>x.id===f.tokenId)) { pintar(); return; }   // ya está puesta
@@ -3965,7 +4078,7 @@ function pintarPanelFicha(){
     pintar(); enviar('token', nt); enviar('ficha', f);
     anotar(`<b>${esc(f.nombre)}</b> vuelve al tablero`);
   };
-  $('#borrarMiFicha').onclick = ()=>{
+  if($('#borrarMiFicha')) $('#borrarMiFicha').onclick = ()=>{
     if(!confirm('¿Eliminar tu ficha de entrenador? Podrás crear otra después.')) return;
     S.tokens = S.tokens.filter(t=>t.id!==f.tokenId);
     S.fichas = S.fichas.filter(x=>x.id!==f.id);
@@ -5623,6 +5736,7 @@ async function abrirFichaEnt(f){
     return;
   }
   entEditando = f;
+  tirStats = null;
   const e = entDe(f);
   $('#dEntNom').value = f.nombre || '';
   $('#dEntNivel').value = e.nivel;
@@ -5639,6 +5753,7 @@ async function abrirFichaEnt(f){
   $('#dEntSenda').disabled = bloqueada;
 
   ECAR.forEach(([k,id])=>{ $('#'+id).value = e.stats[k]; });
+  pintarTirada();
   pintarEnt();
   $('#dlgEnt').showModal();
 }
@@ -5665,7 +5780,15 @@ function pintarEnt(){
       title="${esc(x.ef.map(y=>y.d).join(' '))}">
       <span class="tp" style="--tc:${col}">${esc(NOMTIPO[x.tipo]||x.tipo)}</span>
       ${esc(x.n)}</button>`;
-  }).join('');
+  }).join('')
+  + (e.esp.length ? e.esp.map(t=>{
+      const x = ENT.porEsp[t]; if(!x) return '';
+      const col = COLTIPO[t] || '#3566AB';
+      return `<div class="espdesc" style="--tc:${col};grid-column:1/-1">
+        <div class="t">${esc(x.n)} · ${esc(NOMTIPO[t]||t)}</div>
+        ${x.ef.map(y=>`<p>${esc(y.d)}</p>`).join('')}</div>`;
+    }).join('')
+    : `<p class="tirnota" style="grid-column:1/-1;margin:2px 0 0">Elige ${cuota} especialización(es): cada una va ligada a un tipo y te da una subida de característica o una competencia.</p>`);
 
   const fila = filaNivel(e.nivel);
   const pg = pgEntrenador(e);
@@ -5752,6 +5875,75 @@ function pintarPanelEnt(){
 }
 
 
+
+/* ---------- el director también puede jugar ---------- */
+function aplicarDmJuega(){
+  const on = !!($('#dmJuega') && $('#dmJuega').checked);
+  if(localStorage) try{ localStorage.setItem('nubia_dm_juega', on ? '1' : '0'); }catch{}
+  const crear = $('#panelCrearFicha');
+  if(crear && !miFicha()) crear.style.display = (soyDM && !on) ? 'none' : 'block';
+  pintarPanelFicha();
+}
+if($('#dmJuega')){
+  try{ $('#dmJuega').checked = localStorage.getItem('nubia_dm_juega') === '1'; }catch{}
+  $('#dmJuega').addEventListener('change', aplicarDmJuega);
+}
+
+/* ---------- tirada de características al estilo D&D ----------
+   4d6 quitando el dado más bajo, seis veces. Dos intentos como máximo:
+   se puede rechazar la primera tanda una sola vez. */
+let tirStats = null;
+function tirarSeis(){
+  const d6 = ()=>1+Math.floor(Math.random()*6);
+  return CARACS.map(([k])=>{
+    const d = [d6(),d6(),d6(),d6()].sort((a,b)=>b-a);
+    return { k, dados:d, valor: d[0]+d[1]+d[2], descartado: d[3] };
+  });
+}
+function pintarTirada(){
+  const c = $('#dEntTirada'); if(!c) return;
+  if(!tirStats){ c.innerHTML=''; c.style.display='none'; return; }
+  c.style.display='block';
+  const suma = tirStats.tirada.reduce((a,x)=>a+x.valor,0);
+  c.innerHTML =
+      `<p class="tirnota">Tirada ${tirStats.intento} de 2 · 4d6 quitando el dado más bajo ·
+        suma ${suma} · modificadores ${signo(tirStats.tirada.reduce((a,x)=>a+modStat(x.valor),0))}</p>`
+    + `<div class="tirstats">` + tirStats.tirada.map(x=>{
+        const etq = (CARACS.find(y=>y[0]===x.k)||[,x.k])[1];
+        return `<div><span>${etq}</span><b>${x.valor}</b>
+          <i>${x.dados.slice(0,3).join('+')} <s>${x.descartado}</s></i></div>`; }).join('')
+    + `</div>`
+    + `<div class="fila">
+        <button class="bt rosa" id="dTirAceptar" style="flex:1">QUEDARME CON ESTAS</button>
+        ${tirStats.intento < 2
+          ? '<button class="bt" id="dTirOtra" style="flex:1">TIRAR OTRA VEZ</button>'
+          : '<button class="bt" disabled style="flex:1">SIN MÁS INTENTOS</button>'}
+        <button class="bt" id="dTirCancelar">CANCELAR</button>
+      </div>`;
+  if($('#dTirAceptar')) $('#dTirAceptar').onclick = ()=>{
+    if(!entEditando || !tirStats) return;
+    instantaneaEnt(entEditando, 'tirada de características');
+    const e = entDe(entEditando);
+    tirStats.tirada.forEach(x=>{ e.stats[x.k] = x.valor; });
+    ECAR.forEach(([k,id])=>{ $('#'+id).value = e.stats[k]; });
+    anotar(`<b>${esc(entEditando.nombre||'Entrenador')}</b> tira sus características: `
+      + tirStats.tirada.map(x=>`${(CARACS.find(y=>y[0]===x.k)||[,x.k])[1]} ${x.valor}`).join(' · '));
+    tirStats = null; pintarTirada(); pintarEnt();
+  };
+  if($('#dTirOtra')) $('#dTirOtra').onclick = ()=>{
+    if(!tirStats || tirStats.intento >= 2) return;
+    tirStats = { intento: tirStats.intento + 1, tirada: tirarSeis() };
+    pintarTirada();
+  };
+  if($('#dTirCancelar')) $('#dTirCancelar').onclick = ()=>{ tirStats = null; pintarTirada(); };
+}
+if($('#dEntTirar')) $('#dEntTirar').onclick = ()=>{
+  if(!entEditando) return;
+  if(tirStats){ pintarTirada(); return; }
+  tirStats = { intento:1, tirada: tirarSeis() };
+  pintarTirada();
+};
+
 /* ---------- asistente de subida de nivel ----------
    Trabaja sobre una copia; nada toca la ficha hasta pulsar APLICAR.
    Atrás, Cancelar y Reiniciar están siempre disponibles. */
@@ -5827,7 +6019,10 @@ function pintarAsistente(){
             <span class="tp" style="--tc:${col}">${esc(NOMTIPO[x.tipo]||x.tipo)}</span>
             ${esc(x.n)}${tenida?' ✓':''}</button>`; }).join('')
       + `</div>`
-      + (NIV.elec.esp ? `<div class="rasgo"><p>${esc(ENT.porEsp[NIV.elec.esp].ef.map(y=>y.d).join(' '))}</p></div>` : '');
+      + (NIV.elec.esp ? (()=>{ const x=ENT.porEsp[NIV.elec.esp], col=COLTIPO[x.tipo]||'#3566AB';
+          return `<div class="espdesc" style="--tc:${col}">
+            <div class="t">${esc(x.n)} · ${esc(NOMTIPO[x.tipo]||x.tipo)}</div>
+            ${x.ef.map(y=>`<p>${esc(y.d)}</p>`).join('')}</div>`; })() : '');
   }
   else if(paso.k === 'car'){
     const base = e.stats;
@@ -7469,6 +7664,14 @@ function recibir({tipo,dato,de}){
   }
   if(tipo==='mapaN'){ abrirMapaN(false); return; }
   if(tipo==='area'){ if(!S.areas.some(a=>a.id===dato.id)) S.areas.push(dato);
+    dibujarAreas(); if(soyDM) guardarPartida(true); return; }
+  if(tipo==='areaDel'){ S.areas=(S.areas||[]).filter(a=>a.id!==dato.id);
+    dibujarAreas(); if(soyDM) guardarPartida(true); return; }
+  if(tipo==='borrarFicha'){
+    S.fichas=(S.fichas||[]).filter(x=>x.id!==dato.ficha);
+    if(dato.token) S.tokens=(S.tokens||[]).filter(x=>x.id!==dato.token);
+    pintar(); if(soyDM) guardarPartida(true); return; }
+  if(tipo==='areaClear'){ S.areas=[];
     dibujarAreas(); if(soyDM) guardarPartida(true); return; }
   if(tipo==='tokenUpd'){
     const i=S.tokens.findIndex(x=>x.id===dato.id);
