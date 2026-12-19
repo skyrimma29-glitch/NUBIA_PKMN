@@ -721,6 +721,9 @@ html[data-tema="oscuro"] .btdmg.fallo{background:var(--arena);color:var(--txt);b
 }
 .dcol .stats{grid-template-columns:repeat(3,1fr)}
 .dcol .movs{grid-template-columns:1fr}
+input.derivado{background:var(--arena);color:var(--txt-2);cursor:not-allowed;
+  border-style:dashed}
+input.derivado:focus{outline:none}
 .expbarra{position:relative;height:20px;border:2px solid var(--borde);background:var(--arena);
   border-radius:3px;overflow:hidden;margin-bottom:6px}
 .expbarra>div{position:absolute;inset:0 auto 0 0;background:var(--tinta);transition:width .25s}
@@ -1214,7 +1217,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v23 · a lo ancho</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v24 · derivados</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1806,9 +1809,15 @@ footer code,footer b{color:#fff}
       <div style="flex:1"><label for="dPv">PS</label><input id="dPv" type="number"></div>
       <div style="flex:1"><label for="dPvMax">MÁX</label><input id="dPvMax" type="number"></div>
     </div>
+    <p class="statnota" id="dDeriv"></p>
+    <div class="fila" id="dLlaveFila" style="display:none">
+      <label class="sw" style="margin:0"><input type="checkbox" id="dLlave"><span class="pista"></span></label>
+      <span style="font-family:'Alegreya Sans',sans-serif;font-size:11px;color:var(--txt-2);align-self:center">
+        Desbloquear nivel, máximo e iniciativa</span>
+    </div>
     <div class="fila">
       <div style="flex:1"><label for="dIni">INICIATIVA</label><input id="dIni" type="number"></div>
-      <div style="flex:1"><label for="dAtk">MOD. ATAQUE</label><input id="dAtk" type="number" value="0"></div>
+      <div style="flex:1"><label for="dAtk">ATAQUE EXTRA</label><input id="dAtk" type="number" value="0"></div>
       <div><label for="dColor">COLOR</label><input id="dColor" type="color" style="width:48px;height:34px;padding:2px"></div>
     </div>
     <div class="fila">
@@ -2106,7 +2115,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v23';
+const VERSION = 'v24';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -2606,6 +2615,8 @@ function abrirDlg(t){
   pintarStats(t);
   sincronizarStatsEntrenador(t, 'leer');
   pintarExp(t);
+  if($('#dLlave')) $('#dLlave').checked = false;
+  aplicarDerivados(t);
   ajustarObjetoYShiny(t);
   if($('#dStatsNota')) $('#dStatsNota').textContent =
     'Por defecto 10 en todo, que es modificador +0.';
@@ -3576,6 +3587,13 @@ function pintarNivelPk(){
               <p>Su línea tiene ${(P5E.pkm[idP5E(NIVPK.especie)]||{}).ev||'?'} etapa(s),
                  así que recibe ${puntosMejoraPk(NIVPK.especie)} punto(s) por cada nivel de mejora
                  (4, 8, 12, 16 y 20). Tope ${NIVPK.tope}.</p></div>` : '')
+      + (!NIVPK.puntos
+          ? (()=>{ const prox = NIVELES_MEJORA_PK.find(n=>n > NIVPK.destino);
+              return `<div class="rasgo"><div class="rt"><span>Sin mejora de características</span>
+                <span class="rn">${prox?'siguiente: nivel '+prox:'no quedan'}</span></div>
+                <p>Entre el nivel ${NIVPK.nvAhora} y el ${NIVPK.destino} no hay mejora.
+                   ${prox?`La próxima será al llegar al <b>nivel ${prox}</b>.`:''}</p></div>`; })()
+          : '')
       + (NIVPK.nuevos.length
           ? `<div class="rasgo"><div class="rt"><span>Movimientos nuevos</span>
               <span class="rn">${NIVPK.nuevos.length}</span></div>
@@ -3650,6 +3668,48 @@ function aplicarNivelPk(){
   pintar();
   if(editando) { pintarExp(editando); montarMovimientos(editando); pintarStats(editando); }
   enviar(soyDM ? 'estado' : 'ficha', soyDM ? S : f);
+}
+
+/* ---------- valores que NO se escriben a mano ----------
+   PG, CA, iniciativa y nivel salen de la ficha de la especie, del nivel y de
+   las características. Antes los PG eran nivel × 4,5, que no está en ningún
+   manual; ahora se usa la fórmula de Poké 5e:
+     PG = PG base + (nivel − nivel mínimo) × (media del dado de golpe + mod CON)
+   con un suelo de 8, igual que su código. */
+function pgPokemon(especie, nivel, conMod){
+  const id = (P5E && P5E.hay) ? idP5E(especie) : null;
+  const p = id ? P5E.pkm[id] : null;
+  const nv = Math.max(1, +nivel || 1);
+  if(!p) return Math.max(1, Math.round(nv * 4.5));          // sin datos, lo de antes
+  const caras = parseInt(String(p.hd||'d6').replace('d','')) || 6;
+  const medio = Math.floor(caras/2) + 1;
+  const con = (conMod === undefined) ? modStat((p.a||{}).con || 10) : conMod;
+  return Math.max(8, Math.round(p.hp + (nv - (p.ml||1)) * (medio + con)));
+}
+function caPokemon(especie){
+  const id = (P5E && P5E.hay) ? idP5E(especie) : null;
+  return id && P5E.pkm[id] ? P5E.pkm[id].ac : null;
+}
+/* Los derivados de una ficha concreta, sea Pokémon o entrenador. */
+function derivados(f, t){
+  const esPk = !!(f && f.especie) || !!(t && t.especie);
+  const especie = (f && f.especie) || (t && t.especie) || '';
+  const st = statsDe((f && f.stats) ? f : (t || {}));
+  const nvExp = f && f.exp !== undefined ? nivelPorExp(expDe(f)) : null;
+  if(esPk){
+    const nivel = (f && f.nivel) || (t && t.nivel) || 1;
+    return { esPk:true, nivel, nivelPorExp:nvExp,
+             pvMax: pgPokemon(especie, nivel, modStat(st.con)),
+             ca: caPokemon(especie),
+             ini: modStat(st.dex),
+             dado: (P5E && P5E.hay && idP5E(especie) && P5E.pkm[idP5E(especie)].hd) || null };
+  }
+  const e = f && f.ent;
+  const nivel = (e && e.nivel) || (f && f.nivel) || 1;
+  return { esPk:false, nivel, nivelPorExp:nvExp,
+           pvMax: e ? pgEntrenador(e) : null,
+           ca: null, ini: modStat(st.dex),
+           dado: (ENT && ENT.dadoGolpe) || 'd6' };
 }
 /* ---------- captura ---------- */
 function listaCapturables(){
@@ -4394,7 +4454,7 @@ $('#menuSlot').addEventListener('click', e=>{
                 objeto:pk.objeto||null, movs:pk.movs||[],
                 x:Math.min(3,W()-1), y:Math.min(3,H()-1) };
     S.tokens.push(t);
-    const ps = Math.round((pk.nivel||1)*4.5);
+    const ps = pgPokemon(pk.especie, pk.nivel, pk.stats?modStat(pk.stats.con):undefined);
     S.fichas.push({ id:id8(), tokenId:t.id, nombre:pk.nombre, especie:pk.especie,
                     nivel:pk.nivel, dueno:yo, pv:ps, pvMax:ps, ini:0 });
     pintar();
@@ -4588,7 +4648,7 @@ function propagarNpcPk(n, pk){
     const f = fichaDe(t);
     if(f){
       f.nombre = pk.nombre; f.img = pk.img || ''; f.nivel = pk.nivel;
-      const max = pk.pvMax || Math.round((pk.nivel||1)*4.5);
+      const max = pk.pvMax || pgPokemon(pk.especie, pk.nivel, pk.stats?modStat(pk.stats.con):undefined);
       const prop = f.pvMax ? f.pv / f.pvMax : 1;
       f.pvMax = max; f.pv = Math.max(1, Math.round(max * prop));
     }
@@ -4605,8 +4665,8 @@ function editarPokemonNpc(idNpc, i){
   const pk = (n.equipo||[])[i]; if(!pk) return;
   abrirDlg(Object.assign({}, pk, {
     esNpcPk:{ npc:n, pk },
-    pvMax: pk.pvMax || Math.round((pk.nivel||1)*4.5),
-    pv: pk.pvMax || Math.round((pk.nivel||1)*4.5),
+    pvMax: pk.pvMax || pgPokemon(pk.especie, pk.nivel),
+    pv: pk.pvMax || pgPokemon(pk.especie, pk.nivel),
     dueno:'', x:0, y:0 }));
 }
 
@@ -4811,7 +4871,7 @@ function sacarPokemonNpc(idNpc, i, x, y){
       + (donde && donde !== S.nombreMapa ? `, en <b>${esc(donde)}</b>` : ''), false);
     return;
   }
-  const ps = Math.round((pk.nivel||1)*4.5);
+  const ps = pgPokemon(pk.especie, pk.nivel, pk.stats?modStat(pk.stats.con):undefined);
   const t = { id:id8(), npc:n.id, npcPk:pk.id, entrenador:n.nombre,
               nombre:pk.nombre, especie:pk.especie, tipos:pk.tipos,
               nivel:pk.nivel, img:pk.img, color:pk.color||'#3566AB', dueno:'',
@@ -6190,6 +6250,7 @@ async function abrirFichaEnt(f){
 
   ECAR.forEach(([k,id])=>{ $('#'+id).value = e.stats[k]; });
   pintarTirada();
+  pintarBotonTirar();
   pintarEnt();
   $('#dlgEnt').showModal();
 }
@@ -6391,7 +6452,7 @@ function pintarTirada(){
         ${tirStats.intento < 2
           ? '<button class="bt" id="dTirOtra" style="flex:1">TIRAR OTRA VEZ</button>'
           : '<button class="bt" disabled style="flex:1">SIN MÁS INTENTOS</button>'}
-        <button class="bt" id="dTirCancelar">CANCELAR</button>
+        <button class="bt" id="dTirCancelar">DESCARTAR</button>
       </div>`;
   if($('#dTirAceptar')) $('#dTirAceptar').onclick = ()=>{
     if(!entEditando || !tirStats) return;
@@ -6399,22 +6460,47 @@ function pintarTirada(){
     const e = entDe(entEditando);
     tirStats.tirada.forEach(x=>{ e.stats[x.k] = x.valor; });
     ECAR.forEach(([k,id])=>{ $('#'+id).value = e.stats[k]; });
-    anotar(`<b>${esc(entEditando.nombre||'Entrenador')}</b> tira sus características: `
-      + tirStats.tirada.map(x=>`${(CARACS.find(y=>y[0]===x.k)||[,x.k])[1]} ${x.valor}`).join(' · '));
-    tirStats = null; pintarTirada(); pintarEnt();
+    anotar(`<b>${esc(entEditando.nombre||'Entrenador')}</b> se queda con esas características`);
+    entDe(entEditando).tiradas = 2;              // aceptar cierra el cupo
+    tirStats = null; pintarTirada(); pintarBotonTirar(); pintarEnt();
   };
   if($('#dTirOtra')) $('#dTirOtra').onclick = ()=>{
-    if(!tirStats || tirStats.intento >= 2) return;
-    tirStats = { intento: tirStats.intento + 1, tirada: tirarSeis() };
-    pintarTirada();
+    if(!tirStats || tirStats.intento >= 2 || !entEditando) return;
+    const e = entDe(entEditando);
+    e.tiradas = 2;
+    tirStats = { intento: 2, tirada: tirarSeis() };
+    anotar(`<b>${esc(entEditando.nombre||'Entrenador')}</b> repite (tirada 2 de 2): `
+      + tirStats.tirada.map(x=>`${(CARACS.find(y=>y[0]===x.k)||[,x.k])[1]} ${x.valor}`).join(' · '));
+    pintarTirada(); pintarBotonTirar();
   };
-  if($('#dTirCancelar')) $('#dTirCancelar').onclick = ()=>{ tirStats = null; pintarTirada(); };
+  /* Descartar gasta el intento igual: si no, se tiraba y se descartaba en bucle. */
+  if($('#dTirCancelar')) $('#dTirCancelar').onclick = ()=>{
+    tirStats = null; pintarTirada(); pintarBotonTirar();
+  };
+}
+/* Dos tiradas por ficha y se acabó. El contador vive en la ficha, así que
+   descartar, cerrar el diálogo o recargar no devuelve intentos: antes se podía
+   tirar y cancelar en bucle hasta sacar lo que uno quisiera. */
+function intentosUsados(f){ return +(entDe(f).tiradas) || 0; }
+function pintarBotonTirar(){
+  const b = $('#dEntTirar'); if(!b || !entEditando) return;
+  const u = intentosUsados(entEditando);
+  b.disabled = u >= 2;
+  b.textContent = u >= 2 ? 'TIRADAS AGOTADAS (2 DE 2)'
+    : u === 1 ? 'LANZAR OTRA VEZ · QUEDA 1'
+    : 'LANZAR POR MIS CARACTERÍSTICAS';
 }
 if($('#dEntTirar')) $('#dEntTirar').onclick = ()=>{
   if(!entEditando) return;
+  const e = entDe(entEditando);
+  if(intentosUsados(entEditando) >= 2) return;
   if(tirStats){ pintarTirada(); return; }
-  tirStats = { intento:1, tirada: tirarSeis() };
-  pintarTirada();
+  e.tiradas = intentosUsados(entEditando) + 1;
+  tirStats = { intento: e.tiradas, tirada: tirarSeis() };
+  anotar(`<b>${esc(entEditando.nombre||'Entrenador')}</b> lanza por sus características `
+    + `(tirada ${e.tiradas} de 2): `
+    + tirStats.tirada.map(x=>`${(CARACS.find(y=>y[0]===x.k)||[,x.k])[1]} ${x.valor}`).join(' · '));
+  pintarTirada(); pintarBotonTirar();
 };
 
 /* ---------- asistente de subida de nivel ----------
@@ -6470,6 +6556,16 @@ function pintarAsistente(){
              Pokéslots <b>${NIV.fila.slots}</b> ·
              SR máximo <b>${NIV.fila.sr}</b> ·
              PG máximos <b>${pgEntrenador({...e, nivel:NIV.destino})}</b></p></div>`
+      + (NIV.pasos.some(p=>p.k==='car')
+          ? `<div class="rasgo"><div class="rt"><span>Puedes subir características</span>
+              <span class="rn">2 puntos</span></div>
+              <p>En este nivel te toca <b>mejora de características</b>: +2 a una o +1 a dos.
+                 Lo eliges en el paso siguiente.</p></div>`
+          : (()=>{ const prox = [4,8,12,16,20].find(n=>n > NIV.destino);
+              return `<div class="rasgo"><div class="rt"><span>Sin mejora de características</span>
+                <span class="rn">${prox?'siguiente: nivel '+prox:'no quedan'}</span></div>
+                <p>En el nivel ${NIV.destino} no se suben características.
+                   ${prox?`La próxima vez será al llegar al <b>nivel ${prox}</b>.`:''}</p></div>`; })())
       + (NIV.pasos.length > 2
           ? `<p class="exp">Hay ${NIV.pasos.length-2} decisión(es) que tomar. Puedes volver atrás en cualquier momento.</p>`
           : `<p class="exp">Este nivel no exige ninguna decisión.</p>`);
@@ -6787,6 +6883,36 @@ function darExp(f, cuanto, motivo){
   return { antes, ahora:f.exp, nvAntes, nvAhora, subio, motivo:motivo||'' };
 }
 
+
+/* Nivel, máximo de PS e iniciativa son resultado, no entrada: se calculan y
+   se bloquean. El director puede abrirlos con el interruptor, para casos
+   raros y para los NPC. */
+function aplicarDerivados(t){
+  const f = fichaDeEditado(t);
+  const esNpc = !!(t && (t.esNpc || t.esNpcPk));
+  const fila = $('#dLlaveFila'), nota = $('#dDeriv');
+  const campos = [$('#dNivel'), $('#dPvMax'), $('#dIni')];
+  if(!f || esNpc){
+    campos.forEach(n=>{ if(n){ n.readOnly = false; n.classList.remove('derivado'); } });
+    if(fila) fila.style.display = 'none';
+    if(nota) nota.textContent = esNpc
+      ? 'En los NPC los pones a mano: no llevan experiencia ni progresión.' : '';
+    return;
+  }
+  const d = derivados(f, t);
+  const abierto = !!($('#dLlave') && $('#dLlave').checked);
+  if($('#dNivel')) $('#dNivel').value = d.nivel;
+  if($('#dPvMax') && d.pvMax) $('#dPvMax').value = d.pvMax;
+  if($('#dIni')) $('#dIni').value = d.ini;
+  campos.forEach(n=>{ if(n){ n.readOnly = !abierto; n.classList.toggle('derivado', !abierto); } });
+  if(fila) fila.style.display = soyDM ? 'flex' : 'none';
+  if(nota) nota.innerHTML = d.esPk
+    ? `Calculados: nivel por experiencia · PS máximos ${d.dado?`(${d.dado} de ${esc((f.especie||''))}`:''}`
+      + `${d.dado?' + CON)':''} · iniciativa = mod. DES`
+      + (d.ca ? ` · CA base ${d.ca}` : '')
+    : `Calculados: nivel por experiencia · PS máximos (${d.dado} + CON por nivel) · iniciativa = mod. DES`;
+}
+if($('#dLlave')) $('#dLlave').addEventListener('change', ()=>{ if(editando) aplicarDerivados(editando); });
 /* ---------- experiencia dentro del editor de ficha ---------- */
 function fichaDeEditado(t){
   if(!t) return null;
@@ -6821,15 +6947,20 @@ function pintarExp(t){
     : `Le faltan <b>${fmtExp(falta)} EXP</b> para el nivel ${nv+1}.`;
   const bt = $('#dExpSubir');
   if(bt){
-    bt.style.display = (puedeSubir && esp) ? '' : 'none';
-    bt.textContent = `SUBIR AL NIVEL ${nivelPorExp(exp)} ▸`;
+    bt.style.display = puedeSubir ? '' : 'none';
+    bt.textContent = esp ? `SUBIR AL NIVEL ${nivelPorExp(exp)} ▸`
+                         : `SUBIR AL NIVEL ${nivelPorExp(exp)} · ENTRENADOR ▸`;
   }
 }
-if($('#dExpSubir')) $('#dExpSubir').onclick = ()=>{
+if($('#dExpSubir')) $('#dExpSubir').onclick = async ()=>{
   if(!editando) return;
   const f = fichaDeEditado(editando); if(!f) return;
   $('#dlg').close();
-  abrirNivelPokemon(f, editando);
+  if(f.especie || editando.especie){ abrirNivelPokemon(f, editando); return; }
+  // Entrenador: se abre su ficha completa y, desde ahí, el asistente de
+  // siempre. Un solo camino para subir de nivel, no dos.
+  await abrirFichaEnt(f);
+  abrirAsistenteNivel(f);
 };
 document.addEventListener('click', e=>{
   const b = e.target.closest('#dExpWrap [data-exp]');
