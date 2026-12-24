@@ -1267,7 +1267,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v28 · importar</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v29 · importar</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -2257,7 +2257,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v28';
+const VERSION = 'v29';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -9106,6 +9106,84 @@ function pintarVistaImportacion(){
   if(bt) bt.disabled = false;
 }
 
+/* Poké 5e y PokéAPI nombran las formas al revés, otra vez: aquí «alolan-ninetales»
+   y allá «ninetales-alola». Para traer la ilustración hay que deshacer la
+   traducción, y como ninguna regla acierta siempre, se prueban candidatas en
+   orden y se usa la primera que exista. */
+function clavesApi(idP5e){
+  const k = String(idP5e||'');
+  const c = [];
+  let m;
+  if((m = k.match(/^alolan-(.+)$/)))   c.push(m[1] + '-alola');
+  if((m = k.match(/^galarian-(.+)$/))) c.push(m[1] + '-galar');
+  if((m = k.match(/^hisuian-(.+)$/)))  c.push(m[1] + '-hisui');
+  if(/-breed$/.test(k))  c.push(k.replace(/-breed$/, ''));
+  if(/-style$/.test(k))  c.push(k.replace(/-style$/, ''));
+  if(/^urshifu-rapid$/.test(k))  c.push('urshifu-rapid-strike');
+  if(/^urshifu-single$/.test(k)) c.push('urshifu-single-strike');
+  c.push(k);
+  c.push(k.split('-')[0]);                 // último recurso: la especie base
+  return [...new Set(c)];
+}
+const cacheIlustra = new Map();
+async function ilustracionDe(idP5e){
+  if(cacheIlustra.has(idP5e)) return cacheIlustra.get(idP5e);
+  let url = '';
+  for(const clave of clavesApi(idP5e)){
+    try{
+      const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + encodeURIComponent(clave));
+      if(!r.ok) continue;
+      const j = await r.json();
+      url = j.sprites?.other?.['official-artwork']?.front_default || j.sprites?.front_default || '';
+      if(url) break;
+    }catch{}
+  }
+  /* Hay especies cuya forma por defecto lleva sufijo y PokéAPI no responde al
+     nombre pelado: «palafin» da 404 y lo que existe es «palafin-zero». El
+     endpoint de especie sí lo conoce y dice cuál es la forma por defecto. */
+  if(!url){
+    try{
+      const base = String(idP5e||'').split('-')[0];
+      const r = await fetch('https://pokeapi.co/api/v2/pokemon-species/' + encodeURIComponent(base));
+      if(r.ok){
+        const j = await r.json();
+        const v = (j.varieties || []).find(x=>x.is_default) || (j.varieties || [])[0];
+        if(v && v.pokemon && v.pokemon.url){
+          const r2 = await fetch(v.pokemon.url);
+          if(r2.ok){
+            const j2 = await r2.json();
+            url = j2.sprites?.other?.['official-artwork']?.front_default || j2.sprites?.front_default || '';
+          }
+        }
+      }
+    }catch{}
+  }
+  cacheIlustra.set(idP5e, url);
+  return url;
+}
+/* Las ilustraciones se piden DESPUÉS de dar de alta, no antes: así la
+   importación es instantánea y los dibujos van apareciendo. */
+async function traerIlustraciones(npcs){
+  const pendientes = [];
+  npcs.forEach(n=>(n.equipo||[]).forEach(pk=>{ if(!pk.img) pendientes.push(pk); }));
+  if(!pendientes.length) return;
+  let hechos = 0;
+  await Promise.all(pendientes.map(async pk=>{
+    const u = await ilustracionDe(pk.especie);
+    if(u){ pk.img = pk.shiny ? urlShiny(u, true) : u; hechos++; }
+  }));
+  pintarNpcs();
+  // Las piezas ya puestas en el tablero también se enteran
+  todasLasPiezas().forEach(t=>{
+    if(t.img || !t.npcPk) return;
+    const n = (S.npcs||[]).find(v=>v.id === t.npc);
+    const pk = n && (n.equipo||[]).find(p=>p.id === t.npcPk);
+    if(pk && pk.img) t.img = pk.img;
+  });
+  pintar(); enviar('estado', S);
+  anotar(`Ilustraciones listas: <b>${hechos}</b> de ${pendientes.length}.`, false);
+}
+
 function importarEntrenadores(r, alTablero){
   S.npcs = S.npcs || [];
   const creados = [];
@@ -9141,6 +9219,7 @@ function importarEntrenadores(r, alTablero){
       if(x >= W()){ x = 0; y++; }
     });
   }
+  traerIlustraciones(creados);     // en segundo plano, sin hacer esperar
   return creados;
 }
 
