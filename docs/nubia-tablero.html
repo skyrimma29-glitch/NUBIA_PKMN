@@ -1267,7 +1267,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v26 · contraste y ajustes</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v27 · importar</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -1332,6 +1332,30 @@ footer code,footer b{color:#fff}
       <select id="pkDueno"></select>
       <div class="fila" style="margin-top:8px"><button class="bt rosa" id="pkAdd">BUSCAR Y AÑADIR</button></div>
       <p class="nota">PS sugeridos = nivel × promedio del dado. Puedes reasignar el dueño después tocando el token.</p>
+    </div></details>
+
+    <details class="acc solodm" id="panelImportar"><summary>IMPORTAR ENTRENADORES</summary><div class="cnt2">
+      <p class="nota">Pega uno o varios entrenadores con su equipo. Entiende el formato de
+        <b>Pokémon Showdown</b> tal cual sale de la página, así que puedes copiar un equipo y pegarlo.
+        Los entrenadores entran a la <b>biblioteca del director</b>; desde ahí los sacas al tablero.</p>
+      <textarea id="impTexto" rows="9" placeholder="=== Lucía Mendoza ===&#10;Clase: Domadora de la Ciénaga&#10;Nivel: 5&#10;FUE 12 DES 14 CON 13 INT 10 SAB 11 CAR 15&#10;&#10;Pikachu @ Light Ball&#10;Level: 5&#10;- Thunderbolt&#10;- Quick Attack"></textarea>
+      <div class="fila" style="margin-top:8px">
+        <div style="flex:1"><label for="impNivel">NIVEL OBJETIVO (OPCIONAL)</label>
+          <input id="impNivel" type="number" min="1" max="20" placeholder="dejar vacío"></div>
+      </div>
+      <p class="nota">Los equipos de Showdown vienen a nivel 50 o 100. Con un nivel objetivo
+        todo el lote entra a ese nivel; vacío, se respeta lo que diga el texto y se avisa de lo
+        que haya que recortar.</p>
+      <div class="fila" style="margin-top:8px">
+        <button class="bt" id="impEjemplo" style="flex:1">VER UN EJEMPLO</button>
+        <button class="bt" id="impLimpiar">VACIAR</button>
+      </div>
+      <div id="impVista"></div>
+      <div class="fila" style="margin-top:8px">
+        <label class="sw" style="margin:0"><input type="checkbox" id="impAlTablero"><span class="pista"></span></label>
+        <span class="nota" style="margin:0;flex:1">Sacarlos al tablero además de guardarlos</span>
+      </div>
+      <div class="fila"><button class="bt rosa" id="impHacer" style="flex:1" disabled>IMPORTAR</button></div>
     </div></details>
 
     <details class="acc solodm"><summary>EXPERIENCIA</summary><div class="cnt2">
@@ -2233,7 +2257,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v26';
+const VERSION = 'v27';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -8759,6 +8783,371 @@ if(SUPABASE_URL && SUPABASE_KEY && window.supabase){
   if(document.readyState === 'loading') addEventListener('DOMContentLoaded', montar);
   else montar();
 })();
+
+/* ===================== IMPORTAR ENTRENADORES =====================
+   Lee texto pegado y lo convierte en entrenadores de la biblioteca con su
+   equipo. Entiende el formato de Pokémon Showdown sin pedirle nada al usuario,
+   porque es lo que la gente ya tiene copiado.
+
+   Lo que Showdown trae y aquí NO existe (EVs, IVs, naturaleza, habilidad,
+   felicidad) no se inventa ni se convierte en nada: se ignora y se dice cuál
+   se ignoró. Lo que sí existe en la mesa (nivel, objeto, movimientos, variocolor,
+   teracristal, gigamax) se trae. */
+
+const CAMPOS_IGNORADOS = ['ability','habilidad','evs','ivs','nature','naturaleza',
+  'happiness','felicidad','friendship','dynamax level','hidden power','pokeball',
+  'poké ball','ball','shiny female','level up'];
+const NATURALEZAS = ['adamant','bashful','bold','brave','calm','careful','docile',
+  'gentle','hardy','hasty','impish','jolly','lax','lonely','mild','modest','naive',
+  'naughty','quiet','quirky','rash','relaxed','sassy','serious','timid'];
+const CLAVE_CAR = { fue:'str', str:'str', fuerza:'str',
+                    des:'dex', dex:'dex', destreza:'dex',
+                    con:'con', constitucion:'con', 'constitución':'con',
+                    int:'int', inteligencia:'int',
+                    sab:'wis', wis:'wis', sabiduria:'wis', 'sabiduría':'wis',
+                    car:'cha', cha:'cha', carisma:'cha' };
+
+const sinTildes = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const normalizar = t => sinTildes(t).toLowerCase().replace(/[^a-z0-9]+/g,'');
+
+/* Un movimiento se busca por su nombre en español (que es lo que trae el
+   paquete de datos), por su id en inglés y por el nombre en inglés escrito
+   con guiones. Así entra tanto «Impactrueno» como «Thunderbolt». */
+let indiceMovs = null;
+function indiceDeMovimientos(){
+  if(indiceMovs) return indiceMovs;
+  indiceMovs = new Map();
+  if(P5E && P5E.hay) for(const [id, m] of Object.entries(P5E.mov || {})){
+    indiceMovs.set(normalizar(id), id);
+    if(m && m.n) indiceMovs.set(normalizar(m.n), id);
+  }
+  return indiceMovs;
+}
+function buscarMovimiento(nombre){
+  const i = indiceDeMovimientos();
+  return i.get(normalizar(nombre)) || null;
+}
+let indicePk = null;
+function indiceDeEspecies(){
+  if(indicePk) return indicePk;
+  indicePk = new Map();
+  if(P5E && P5E.hay) for(const [id, p] of Object.entries(P5E.pkm || {})){
+    indicePk.set(normalizar(id), id);
+    if(p && p.n) indicePk.set(normalizar(p.n), id);
+  }
+  return indicePk;
+}
+function buscarEspecie(nombre){
+  const i = indiceDeEspecies();
+  const n = normalizar(nombre);
+  if(i.has(n)) return i.get(n);
+  // Showdown escribe las formas con guion: «Rotom-Wash», «Urshifu-Rapid-Strike»
+  const partes = String(nombre||'').split('-');
+  while(partes.length > 1){
+    partes.pop();
+    const k = i.get(normalizar(partes.join('-')));
+    if(k) return k;
+  }
+  return null;
+}
+
+function analizarImportacion(texto, opciones){
+  const op = opciones || {};
+  const avisos = [], ignorados = new Set(), altos = [];
+  const lineas = String(texto||'').replace(/\r/g,'').split('\n');
+  const entrenadores = [];
+  let ent = null, pk = null;
+
+  const nuevoEnt = nombre => {
+    cerrarPk();
+    ent = { nombre: nombre || 'Entrenador sin nombre', clase:'', origen:'', nivel:1,
+            color:'', stats:null, equipo:[] };
+    entrenadores.push(ent);
+    return ent;
+  };
+  const asegurarEnt = () => ent || nuevoEnt('');
+  function cerrarPk(){
+    if(!pk) return;
+    const e = asegurarEntSinCerrar();
+    e.equipo.push(pk);
+    pk = null;
+  }
+  const asegurarEntSinCerrar = () => {
+    if(ent) return ent;
+    ent = { nombre:'Entrenador sin nombre', clase:'', origen:'', nivel:1,
+            color:'', stats:null, equipo:[] };
+    entrenadores.push(ent);
+    return ent;
+  };
+
+  for(let bruta of lineas){
+    const linea = bruta.trim();
+    if(!linea){ cerrarPk(); continue; }
+
+    // --- cabecera de entrenador ---
+    let m = linea.match(/^=+\s*(.+?)\s*=+$/) || linea.match(/^#{1,4}\s*(.+)$/)
+         || linea.match(/^\[\s*(.+?)\s*\]$/);
+    if(m){ nuevoEnt(m[1]); continue; }
+    m = linea.match(/^(entrenador|entrenadora|trainer)\s*:\s*(.+)$/i);
+    if(m){ nuevoEnt(m[2]); continue; }
+
+    // --- línea de características sueltas: FUE 12 DES 14 ... ---
+    const pares = [...linea.matchAll(/\b([A-Za-zÁÉÍÓÚáéíóú]{3,14})\s*[: ]\s*(\d{1,2})\b/g)]
+      .map(x=>[CLAVE_CAR[normalizar(x[1])], +x[2]]).filter(x=>x[0]);
+    if(pares.length >= 3 && !pk){
+      const e = asegurarEnt();
+      e.stats = e.stats || {str:10,dex:10,con:10,int:10,wis:10,cha:10};
+      pares.forEach(([k,v])=>{ e.stats[k] = Math.max(1, Math.min(30, v)); });
+      continue;
+    }
+
+    // --- movimientos ---
+    m = linea.match(/^[-–—•]\s*(.+)$/);
+    if(m){
+      const crudo = m[1].replace(/\s*\[.*?\]\s*$/,'').trim();
+      if(!pk){ avisos.push(`Movimiento «${crudo}» sin Pokémon al que pertenecer: se ignora.`); continue; }
+      const id = buscarMovimiento(crudo);
+      if(id) pk.movs.push(id);
+      else { pk.movs.push(null); avisos.push(`«${crudo}» no está en Poké 5e: ese hueco queda vacío en ${pk.nombre}.`); }
+      continue;
+    }
+
+    // --- campos con dos puntos ---
+    m = linea.match(/^([^:]{2,24}):\s*(.*)$/);
+    if(m){
+      const clave = normalizar(m[1]), valor = m[2].trim();
+      if(clave === 'level' || clave === 'nivel'){
+        const crudo = parseInt(valor,10) || 1;
+        const nv = Math.max(1, Math.min(20, crudo));
+        if(crudo > 20) altos.push(crudo);
+        if(pk) pk.nivel = nv;
+        /* Un «Level:» suelto solo es del entrenador mientras no haya empezado
+           ningún Pokémon. Si no, el nivel de un Pokémon cuya especie no se
+           reconoció se colaba en la ficha del entrenador sin que se notara. */
+        else if(!asegurarEnt().equipo.length) ent.nivel = nv;
+        continue;
+      }
+      if(clave === 'clase' || clave === 'senda' || clave === 'class'){ asegurarEnt().clase = valor; continue; }
+      if(clave === 'origen' || clave === 'origin'){ asegurarEnt().origen = valor; continue; }
+      if(clave === 'color'){ asegurarEnt().color = valor; continue; }
+      if(clave === 'objeto' || clave === 'item'){ if(pk) pk.objeto = { nombre: valor }; continue; }
+      if(clave === 'shiny' || clave === 'variocolor'){
+        if(pk) pk.shiny = /^(s|y|true|1)/i.test(valor); continue;
+      }
+      if(clave === 'teratype' || clave === 'tipotera' || clave === 'tera'){
+        if(pk) pk.tera = valor.toLowerCase(); continue;
+      }
+      if(clave === 'gigantamax' || clave === 'gigamax'){
+        if(pk) pk.gmax = /^(s|y|true|1)/i.test(valor); continue;
+      }
+      if(CLAVE_CAR[clave]){
+        const e = asegurarEnt();
+        e.stats = e.stats || {str:10,dex:10,con:10,int:10,wis:10,cha:10};
+        e.stats[CLAVE_CAR[clave]] = Math.max(1, Math.min(30, parseInt(valor,10) || 10));
+        continue;
+      }
+      if(CAMPOS_IGNORADOS.includes(clave) || CAMPOS_IGNORADOS.includes(sinTildes(m[1]).toLowerCase().trim())){
+        ignorados.add(m[1].trim()); continue;
+      }
+    }
+
+    // --- naturaleza suelta: «Jolly Nature» ---
+    if(/\bnature\b/i.test(linea) || NATURALEZAS.includes(normalizar(linea))){
+      ignorados.add('Naturaleza'); continue;
+    }
+    if(/^(shiny|gigantamax)\s*:?\s*(yes|s[ií])?$/i.test(linea)){
+      if(pk){ if(/shiny/i.test(linea)) pk.shiny = true; else pk.gmax = true; }
+      continue;
+    }
+
+    // --- cabecera de Pokémon ---
+    // «Apodo (Especie) (M) @ Objeto»  ·  «Especie @ Objeto»  ·  «Especie»
+    let resto = linea, objeto = '';
+    const arroba = resto.lastIndexOf('@');
+    if(arroba > 0){ objeto = resto.slice(arroba+1).trim(); resto = resto.slice(0, arroba).trim(); }
+    resto = resto.replace(/\s*\((m|f|macho|hembra)\)\s*$/i,'').trim();
+    let apodo = '', especieTexto = resto;
+    const par = resto.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+    if(par){
+      /* Showdown escribe «Apodo (Especie)», pero mucha gente escribe
+         «Especie (Apodo)». Se prueba la convención de Showdown y, si lo de
+         dentro del paréntesis no es una especie, se prueba al revés antes de
+         darlo por perdido. */
+      if(buscarEspecie(par[2])){ apodo = par[1].trim(); especieTexto = par[2].trim(); }
+      else if(buscarEspecie(par[1])){ apodo = par[2].trim(); especieTexto = par[1].trim(); }
+      else { especieTexto = par[2].trim(); }
+    }
+    const id = buscarEspecie(especieTexto);
+    if(id){
+      cerrarPk();
+      const p = P5E.pkm[id];
+      pk = { especie: id, nombre: apodo || (p && p.n) || id,
+             nivel: (p && p.ml) || 1, movs: [], objeto: objeto ? { nombre: objeto } : null,
+             shiny:false, tera:'', gmax:false, color:'#3566AB' };
+      continue;
+    }
+    if(/^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ'’.\- ]{2,30}$/.test(resto) && !/:/.test(linea)){
+      avisos.push(`«${resto}» no es una especie que Poké 5e conozca: esa línea se salta.`);
+    }
+  }
+  cerrarPk();
+
+  // limpieza y comprobaciones finales
+  for(const e of entrenadores){
+    e.equipo.forEach(p=>{
+      p.movs = p.movs.filter(Boolean);
+      if(p.movs.length > 4){
+        avisos.push(`${p.nombre} traía ${p.movs.length} movimientos; en Poké 5e caben 4, se quedan los primeros.`);
+        p.movs = p.movs.slice(0,4);
+      }
+    });
+    if(!e.stats) e.stats = null;   // sin características: se dejan en 10 al crear
+  }
+  /* Los equipos de Showdown vienen a nivel 50 o 100 y en Poké 5e el tope es 20.
+     Recortarlos en silencio metería todo al máximo, así que o se avisa o se
+     reescala al nivel que pida el director. */
+  if(op.nivelObjetivo){
+    const nv = Math.max(1, Math.min(20, +op.nivelObjetivo));
+    entrenadores.forEach(e=>{
+      e.nivel = nv;
+      e.equipo.forEach(p=>{
+        const ml = (P5E.pkm[p.especie] || {}).ml || 1;
+        p.nivel = Math.max(ml, nv);     // nunca por debajo del mínimo de la especie
+      });
+    });
+    avisos.push(`Todos quedan a nivel ${nv} (los de especies que empiezan más arriba, a su mínimo).`);
+  } else if(altos.length){
+    const alto = Math.max(...altos);
+    avisos.push(`El texto trae niveles de hasta ${alto} y en Poké 5e el tope es 20: `
+      + `se recortaron. Si vienen de Showdown, pon un nivel objetivo arriba.`);
+  }
+  const vacios = entrenadores.filter(e=>!e.equipo.length && e.nombre === 'Entrenador sin nombre');
+  return { entrenadores: entrenadores.filter(e=>e.equipo.length || e.nombre !== 'Entrenador sin nombre'),
+           avisos, ignorados:[...ignorados], vaciosDescartados: vacios.length };
+}
+
+/* --- vista previa y alta --- */
+let impUltimo = null;
+function pintarVistaImportacion(){
+  const caja = $('#impVista'), bt = $('#impHacer');
+  if(!caja) return;
+  const texto = ($('#impTexto') && $('#impTexto').value || '').trim();
+  if(!texto){ caja.innerHTML = ''; impUltimo = null; if(bt) bt.disabled = true; return; }
+  if(!(P5E && P5E.hay)){
+    caja.innerHTML = '<p class="nota">Esperando los datos de Poké 5e…</p>';
+    if(bt) bt.disabled = true; return;
+  }
+  const objetivo = $('#impNivel') && $('#impNivel').value;
+  const r = analizarImportacion(texto, { nivelObjetivo: objetivo ? +objetivo : 0 });
+  impUltimo = r;
+  const nPk = r.entrenadores.reduce((a,e)=>a+e.equipo.length, 0);
+  if(!r.entrenadores.length){
+    caja.innerHTML = '<p class="nota">No se reconoció ningún entrenador ni Pokémon en ese texto.</p>';
+    if(bt) bt.disabled = true; return;
+  }
+  caja.innerHTML = `
+    <p class="nota" style="margin-top:9px"><b>${r.entrenadores.length}</b>
+      entrenador${r.entrenadores.length===1?'':'es'} · <b>${nPk}</b>
+      Pokémon</p>
+    ${r.entrenadores.map(e=>`
+      <div class="it" style="grid-template-columns:1fr;align-items:start">
+        <b>${esc(e.nombre)}${e.clase?' · '+esc(e.clase):''} · Nv ${e.nivel}${
+          e.stats?' · características propias':' · características en 10'}</b>
+        ${e.equipo.length ? '<span class="nota" style="margin:2px 0 0">'
+          + e.equipo.map(p=>esc(p.nombre)+' (Nv '+p.nivel+', '+p.movs.length+' mov'
+            + (p.objeto?', '+esc(p.objeto.nombre):'') + (p.shiny?', variocolor':'') + ')').join(' · ')
+          + '</span>' : '<span class="nota" style="margin:2px 0 0">Sin equipo</span>'}
+      </div>`).join('')}
+    ${r.ignorados.length ? `<p class="nota">Se ignoran, porque Poké 5e no los usa:
+       <b>${r.ignorados.map(esc).join(', ')}</b>.</p>` : ''}
+    ${r.avisos.length ? `<p class="nota" style="color:var(--peligro)">
+       ${r.avisos.slice(0,6).map(esc).join('<br>')}
+       ${r.avisos.length>6?'<br>…y '+(r.avisos.length-6)+' aviso(s) más.':''}</p>` : ''}`;
+  if(bt) bt.disabled = false;
+}
+
+function importarEntrenadores(r, alTablero){
+  S.npcs = S.npcs || [];
+  const creados = [];
+  r.entrenadores.forEach(e=>{
+    const n = { id:id8(), nombre:e.nombre, color:e.color || '#7b5ba6', img:'',
+                nivel:e.nivel || 1, especie:'', tipos:'', atk:0, dmg:'',
+                pv:10, pvMax:10,
+                stats: e.stats || {str:10,dex:10,con:10,int:10,wis:10,cha:10},
+                clase: e.clase || '', origen: e.origen || '',
+                equipo: e.equipo.map(p=>{
+                  const d = P5E.pkm[p.especie] || {};
+                  return { id:id8(), especie:p.especie,
+                           nombre:p.nombre, nivel:p.nivel || 1,
+                           color:p.color || '#3566AB', img:'',
+                           tipos:(d.t||[]).join(' / '),
+                           objeto:p.objeto || null, movs:p.movs.slice(),
+                           shiny:!!p.shiny, tera:p.tera || '', gmax:!!p.gmax,
+                           stats: Object.assign({}, d.a || {}) };
+                }) };
+    // La vida sale de la cuenta de siempre, no del texto pegado.
+    const f = { pvMax:0, pv:0, tokenId:'', ent:{ nivel:n.nivel, stats:n.stats } };
+    S.npcs.push(n); creados.push(n);
+  });
+  pintarNpcs(); enviar('estado', S);
+  anotar(`<b>${creados.length}</b> entrenador${creados.length===1?'':'es'} importado${
+    creados.length===1?'':'s'} a la biblioteca: `
+    + creados.map(n=>esc(n.nombre)).join(', '), false);
+  if(alTablero){
+    let x = 0, y = 0;
+    creados.forEach(n=>{
+      while(S.tokens.some(t=>t.x===x && t.y===y)){ x++; if(x >= W()){ x = 0; y++; } }
+      ponerNpc(n.id, x, y); x++;
+      if(x >= W()){ x = 0; y++; }
+    });
+  }
+  return creados;
+}
+
+const EJEMPLO_IMPORTACION = `=== Lucía Mendoza ===
+Clase: Domadora de la Ciénaga
+Origen: Barranquilla
+Nivel: 5
+FUE 12 DES 14 CON 13 INT 10 SAB 11 CAR 15
+
+Pikachu @ Light Ball
+Level: 5
+Ability: Static
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- Thunderbolt
+- Quick Attack
+- Iron Tail
+
+Bruma (Gastly) @ Leftovers
+Level: 4
+- Lick
+- Hypnosis
+
+=== Aníbal del Café ===
+Clase: Capataz del Dorado
+Nivel: 7
+
+Onix
+Level: 7
+- Rock Throw
+- Bind`;
+
+addEventListener('DOMContentLoaded', ()=>{
+  const ta = $('#impTexto'); if(!ta) return;
+  let t = null;
+  ta.addEventListener('input', ()=>{ clearTimeout(t); t = setTimeout(pintarVistaImportacion, 180); });
+  if($('#impNivel')) $('#impNivel').addEventListener('input', pintarVistaImportacion);
+  if($('#impEjemplo')) $('#impEjemplo').onclick = ()=>{ ta.value = EJEMPLO_IMPORTACION; pintarVistaImportacion(); };
+  if($('#impLimpiar')) $('#impLimpiar').onclick = ()=>{ ta.value = ''; pintarVistaImportacion(); };
+  if($('#impHacer')) $('#impHacer').onclick = ()=>{
+    if(!impUltimo || !impUltimo.entrenadores.length) return;
+    const n = impUltimo.entrenadores.length;
+    if(!confirm(`¿Importar ${n} entrenador${n===1?'':'es'} a la biblioteca?`)) return;
+    importarEntrenadores(impUltimo, $('#impAlTablero') && $('#impAlTablero').checked);
+    ta.value = ''; pintarVistaImportacion();
+  };
+});
 
 /* ===================== CONFIGURACIÓN =====================
    Ajustes de esta pantalla, no de la partida: viven en este navegador y no se
