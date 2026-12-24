@@ -1267,7 +1267,7 @@ footer code,footer b{color:#fff}
   <label class="campo"><span>TU NOMBRE</span><input id="nombre" maxlength="18" placeholder="Entrenador"></label>
   <div class="estado" id="rol">Jugador</div>
   <div class="estado" id="estado">Modo local</div>
-  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v27 · importar</button>
+  <button class="estado" id="version" title="Pulsa para recargar el tablero sin caché y traer la última versión.">v28 · importar</button>
   <button class="bt" id="copiar">COPIAR INVITACIÓN</button>
 </div></div>
 
@@ -2257,7 +2257,7 @@ let ultimoAviso = 0;             // cuándo llegó el último aviso de sincroní
 /* La versión manda: los archivos de datos se piden con ella pegada, así que
    al publicar una versión nueva nadie se queda con los datos viejos en caché.
    Y pulsando el marcador de versión se fuerza una recarga limpia. */
-const VERSION = 'v27';
+const VERSION = 'v28';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const id8 = () => Math.random().toString(36).slice(2,10);
@@ -8837,16 +8837,47 @@ function indiceDeEspecies(){
   }
   return indicePk;
 }
+/* Showdown y Poké 5e nombran las formas regionales al revés: Showdown pone el
+   sufijo («Ninetales-Alola») y Poké 5e el prefijo («alolan-ninetales»). Sin
+   esto, «Ninetales-Alola» caía en «ninetales» a secas y entraba el de Fuego en
+   vez del de Hielo, sin un solo aviso. Eso es peor que no importar. */
+const FORMAS_REGION = [
+  [/^(.+)-alola(n)?$/i,  m=>'alolan-'   + m[1]],
+  [/^(.+)-galar(ian)?$/i,m=>'galarian-' + m[1]],
+  [/^(.+)-hisui(an)?$/i, m=>m[1] + '-hisui'],
+  [/^(.+)-paldea(n)?-(combat|blaze|aqua)$/i, m=>m[1] + '-paldea-' + m[3].toLowerCase() + '-breed'],
+  [/^(.+)-paldea(n)?$/i, m=>m[1] + '-paldea-combat-breed']
+];
 function buscarEspecie(nombre){
   const i = indiceDeEspecies();
-  const n = normalizar(nombre);
-  if(i.has(n)) return i.get(n);
-  // Showdown escribe las formas con guion: «Rotom-Wash», «Urshifu-Rapid-Strike»
-  const partes = String(nombre||'').split('-');
+  const crudo = String(nombre||'').trim();
+  if(i.has(normalizar(crudo))) return i.get(normalizar(crudo));
+  for(const [re, arma] of FORMAS_REGION){
+    const m = crudo.match(re);
+    if(m){ const k = i.get(normalizar(arma(m))); if(k) return k; }
+  }
+  /* Poké 5e a veces alarga la clave: Showdown dice «Oricorio-Pom-Pom» y la clave
+     es «oricorio-pom-pom-style». Si lo escrito es prefijo de UNA sola clave, es
+     esa sin ambigüedad; si lo es de varias, no se adivina. */
+  const n2 = normalizar(crudo);
+  if(n2.length >= 5){
+    const coinciden = [...i.entries()].filter(([k])=>k.startsWith(n2)).map(([,v])=>v);
+    const unicos = [...new Set(coinciden)];
+    if(unicos.length === 1) return unicos[0];
+  }
+  // Formas con guion que Poké 5e sí escribe así: «Rotom-Wash», «Urshifu-Rapid-Strike»
+  const partes = crudo.split('-');
   while(partes.length > 1){
     partes.pop();
     const k = i.get(normalizar(partes.join('-')));
-    if(k) return k;
+    /* Recortar guiones puede dar en la especie base, que es OTRO Pokémon:
+       «Ninetales-Alola» no es «Ninetales». Solo vale si lo que se quitó no era
+       el nombre de una región o una forma con tipos distintos. */
+    if(k){
+      const quitado = crudo.slice(partes.join('-').length + 1).toLowerCase();
+      if(/^(alola|alolan|galar|galarian|hisui|hisuian|paldea|paldean)/.test(quitado)) return null;
+      return k;
+    }
   }
   return null;
 }
@@ -8883,9 +8914,12 @@ function analizarImportacion(texto, opciones){
   for(let bruta of lineas){
     const linea = bruta.trim();
     if(!linea){ cerrarPk(); continue; }
+    // Un solo # es comentario; ## o más es cabecera de markdown. Sin esta
+    // distinción, las notas del principio de un archivo entraban como fichas.
+    if(/^#(?!#)/.test(linea) || /^(\/\/|;)/.test(linea)) continue;
 
     // --- cabecera de entrenador ---
-    let m = linea.match(/^=+\s*(.+?)\s*=+$/) || linea.match(/^#{1,4}\s*(.+)$/)
+    let m = linea.match(/^=+\s*(.+?)\s*=+$/) || linea.match(/^#{2,4}\s*(.+)$/)
          || linea.match(/^\[\s*(.+?)\s*\]$/);
     if(m){ nuevoEnt(m[1]); continue; }
     m = linea.match(/^(entrenador|entrenadora|trainer)\s*:\s*(.+)$/i);
@@ -8987,7 +9021,13 @@ function analizarImportacion(texto, opciones){
       continue;
     }
     if(/^[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ'’.\- ]{2,30}$/.test(resto) && !/:/.test(linea)){
-      avisos.push(`«${resto}» no es una especie que Poké 5e conozca: esa línea se salta.`);
+      /* Dejar al director adivinando no sirve de nada: casi siempre la especie
+         existe con otro nombre (los estilos de Oricorio, las formas regionales),
+         así que se le ofrecen los candidatos que empiezan igual. */
+      const raiz = normalizar(resto).slice(0, 7);
+      const cerca = Object.keys(P5E.pkm || {}).filter(k=>normalizar(k).startsWith(raiz)).slice(0,4);
+      avisos.push(`«${resto}» no es una especie que Poké 5e conozca: esa línea se salta.`
+        + (cerca.length ? ` ¿Querías ${cerca.join(', ')}?` : ''));
     }
   }
   cerrarPk();
